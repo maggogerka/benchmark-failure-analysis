@@ -12,6 +12,7 @@ function element(id) {
     children: [],
     addEventListener(event, callback) { handlers[event] = callback; },
     click() { if (!this.disabled) handlers.click?.(); },
+    change(value) { this.value = value; handlers.change?.(); },
     focus() { active = id; },
     replaceChildren(...children) { this.children = children; },
     append(...children) { this.children.push(...children); },
@@ -73,15 +74,39 @@ if (existsSync(exportPath)) {
     vm.runInContext(match[1], scope);
   }
   assert.equal(get('recorded-runs').hidden, false);
-  assert.equal(get('recorded-pair').children.length, 2);
-  const source = JSON.parse(readFileSync(new URL('../docs/' + get('recorded-json').href, import.meta.url)));
-  assert.equal(scope.recordedRun.run_id, source.id);
-  for (const [index, raw] of [source.cases.s01[1], source.cases.s01[2]].entries()) {
-    const rendered = scope.recordedRun.pair[index];
-    assert.equal(rendered.source_id, raw.source_id);
-    assert.equal(JSON.stringify(rendered.input), JSON.stringify(raw.diagnosis_input));
-    assert.equal(JSON.stringify(rendered.answer), JSON.stringify(raw.diagnosis.answer));
-    assert.equal(rendered.diagnosis_usage.total_tokens, raw.diagnosis.usage.total_tokens);
+  const select = get('recorded-case');
+  assert.deepEqual(select.children.map(option => option.value), ['s01', 's03']);
+  assert.equal(select.value, 's01');
+  const sources = {runner: 'Runner log', report: 'Output file', grader: 'Grader trace'};
+  const expected = {
+    s01: {file: 'smoke-s01.json', verdicts: [/wrong cause/, /wrong cause/]},
+    s03: {file: 'smoke-s02-s04.json', verdicts: [/cites sufficient evidence/, /source left the reference cause unresolved/]},
+  };
+  for (const caseId of ['s01', 's03', 's01']) {
+    select.change(caseId);
+    const panels = get('recorded-pair').children;
+    assert.equal(panels.length, 2);
+    assert.equal(get('recorded-json').href, expected[caseId].file);
+    const source = JSON.parse(readFileSync(new URL('../docs/' + get('recorded-json').href, import.meta.url)));
+    assert.equal(scope.recordedRuns[caseId].run_id, source.id);
+    assert.ok(get('recorded-model').textContent.includes(source.id));
+    const rows = source.cases[caseId].filter(row => row.method !== 'No extra evidence');
+    for (const [index, raw] of rows.entries()) {
+      const exported = scope.recordedRuns[caseId].pair[index];
+      assert.equal(exported.source_id, raw.source_id);
+      assert.equal(JSON.stringify(exported.input), JSON.stringify(raw.diagnosis_input));
+      assert.equal(JSON.stringify(exported.answer), JSON.stringify(raw.diagnosis.answer));
+      assert.equal(exported.diagnosis_usage.total_tokens, raw.diagnosis.usage.total_tokens);
+      const [heading, choice, , input, , answer, , why] = panels[index].children;
+      assert.equal(heading.textContent, raw.method);
+      assert.ok(choice.textContent.endsWith(sources[raw.source_id]));
+      assert.deepEqual(JSON.parse(answer.textContent), raw.diagnosis.answer);
+      const { visible, opened_source } = raw.diagnosis_input;
+      const formatFacts = facts => Object.entries(facts).map(([id, value]) => id + '  ' + value).join('\n');
+      assert.equal(input.textContent,
+        visible.task + '\n\n' + formatFacts(visible.facts) + '\n\n' + formatFacts(opened_source.facts));
+      assert.match(why.textContent, expected[caseId].verdicts[index]);
+    }
   }
-  console.log('PASS: recorded comparison matches the source JSON.');
+  console.log('PASS: both recorded pairs match their source JSON after switching cases.');
 }

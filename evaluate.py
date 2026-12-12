@@ -113,7 +113,7 @@ def main():
     parser.add_argument("runs", type=Path, nargs="+")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--review-sheet", action="store_true", help="print answers for method-blind review")
-    output.add_argument("--export", type=Path, help="write the walkthrough's illustrative pair as JavaScript")
+    output.add_argument("--export", type=Path, help="write the walkthrough's recorded examples as JavaScript")
     parser.add_argument("--reviews", type=Path, action="append", default=[],
                         help="JSON object mapping record IDs to true/false reason verdicts; repeat for more files")
     args = parser.parse_args()
@@ -160,26 +160,37 @@ def main():
                                         "label": labels[case_id]}
         print(json.dumps(sheet, indent=2, sort_keys=True))
     elif args.export:
-        # Always show the first smoke case, regardless of which method scored higher.
-        case_id = dataset["cases"][0]["id"]
-        pair = [rows.get(case_id, {}).get(method) for method in METHODS[1:]]
-        if any(row is None or row["diagnosis"] is None for row in pair):
-            parser.error("the first smoke case needs both recorded diagnoses for export")
-        path, bundle = origins[case_id]
-        data = {"case_id": case_id, "run_id": bundle["id"], "model": bundle["model"]["id"],
-                "json_url": Path(os.path.relpath(path, args.export.parent)).as_posix(), "pair": []}
-        for row in pair:
-            data["pair"].append({
-                "method": row["method"], "source_id": row["source_id"], "input": row["diagnosis_input"],
-                "answer": row["diagnosis"]["answer"], "verdict": summary["assessments"][row["id"]],
-                "selection_seconds": row["selection_seconds"],
-                "selector_usage": row["selector"]["usage"] if row["selector"] else None,
-                "error": row["error"], "diagnosis_seconds": row["diagnosis"]["seconds"],
-                "diagnosis_usage": row["diagnosis"]["usage"],
-            })
-        if any(row["verdict"]["outcome"] == "needs_reason_review" for row in data["pair"]):
-            parser.error("review the pair's explanations before export")
-        args.export.write_text("globalThis.recordedRun = " + json.dumps(data, indent=2) + ";\n", encoding="utf-8")
+        # These smoke cases illustrate failures in diagnosis and source selection.
+        recorded = {}
+        for case_id in ("s01", "s03"):
+            if case_id not in rows:
+                continue
+            path, bundle = origins[case_id]
+            pair = []
+            for method in METHODS[1:]:
+                row = rows[case_id][method]
+                diagnosis = row["diagnosis"]
+                verdict = summary["assessments"][row["id"]]
+                if diagnosis is None:
+                    parser.error(f"{case_id} needs both recorded diagnoses for export")
+                if verdict["outcome"] == "needs_reason_review":
+                    parser.error(f"review the explanations for {case_id} before export")
+                pair.append({
+                    "method": method, "source_id": row["source_id"], "input": row["diagnosis_input"],
+                    "answer": diagnosis["answer"], "verdict": verdict,
+                    "selection_seconds": row["selection_seconds"],
+                    "selector_usage": row["selector"]["usage"] if row["selector"] else None,
+                    "error": row["error"], "diagnosis_seconds": diagnosis["seconds"],
+                    "diagnosis_usage": diagnosis["usage"],
+                })
+            recorded[case_id] = {
+                "run_id": bundle["id"], "model": bundle["model"]["id"],
+                "json_url": Path(os.path.relpath(path, args.export.parent)).as_posix(),
+                "reference_reason": labels[case_id]["rationale"], "pair": pair,
+            }
+        if not recorded:
+            parser.error("export needs recorded diagnoses for s01 or s03")
+        args.export.write_text("globalThis.recordedRuns = " + json.dumps(recorded, indent=2) + ";\n", encoding="utf-8")
     else:
         print(json.dumps(summary, indent=2))
 

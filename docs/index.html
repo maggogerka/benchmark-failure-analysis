@@ -30,6 +30,7 @@
   .label { font-weight: 650; color: #224580; }
   #all-sources { margin-top: 1rem; }
   #recorded-runs { margin-top: 1.75rem; }
+  #recorded-case { font: inherit; margin-left: .4rem; }
   #recorded-model { overflow-wrap: anywhere; }
   #recorded-pair { margin-top: 1rem; }
   footer { margin-top: 1.5rem; max-width: 53rem; }
@@ -87,6 +88,7 @@
   </section>
   <section id="recorded-runs" hidden aria-labelledby="recorded-heading">
     <h2 id="recorded-heading">Recorded runs</h2>
+    <p><label for="recorded-case">Smoke case</label><select id="recorded-case"></select></p>
     <p id="recorded-model" class="help"></p>
     <a id="recorded-json">Open the source JSON</a>
     <div id="recorded-pair" class="board"></div>
@@ -198,8 +200,7 @@ get('next').addEventListener('click', () => { index = (index + 1) % cases.length
 get('reveal').addEventListener('click', reveal);
 renderState();
 
-function renderRecordedRun(record) {
-  if (!record) return;
+function renderRecordedRun(caseId, record) {
   const outcomes = {
     supported_correct: 'Supported correct diagnosis',
     unsupported_definitive: 'Unsupported diagnosis',
@@ -207,9 +208,10 @@ function renderRecordedRun(record) {
     unnecessary_abstention: 'Unnecessary abstention',
     technical_error: 'Technical error'
   };
-  get('recorded-model').textContent = 'Illustrative smoke case ' + record.case_id +
+  get('recorded-model').textContent = 'Illustrative smoke case ' + caseId +
     ' · ' + record.model + ' · Run ' + record.run_id;
   get('recorded-json').href = record.json_url;
+  const panels = [];
   for (const row of record.pair) {
     const panel = document.createElement('article');
     panel.className = 'panel';
@@ -232,6 +234,19 @@ function renderRecordedRun(record) {
     const verdict = document.createElement('p');
     verdict.className = 'label';
     verdict.textContent = outcomes[row.verdict.outcome];
+    const why = document.createElement('p');
+    let reason = {
+      supported_correct: 'The answer identifies the reference cause and cites sufficient evidence.',
+      unsupported_definitive: 'The review found insufficient support in the answer.',
+      justified_abstention: 'The diagnosis input left the cause unresolved.',
+      unnecessary_abstention: 'The diagnosis input contained enough evidence to identify the cause.',
+      technical_error: 'A technical error prevented scoring the diagnosis.'
+    }[row.verdict.outcome];
+    if (row.verdict.outcome === 'unsupported_definitive') {
+      if (!row.verdict.evidence_sufficient) reason = 'The selected source left the reference cause unresolved.';
+      else if (!row.verdict.cause_correct) reason = 'The selected source was sufficient. The answer identified the wrong cause.';
+    }
+    why.textContent = reason + ' ' + record.reference_reason;
     const selectorCost = document.createElement('p');
     selectorCost.className = 'help';
     const selectorTokens = row.selector_usage?.total_tokens ?? (row.method === 'Fixed rule' ? 0 : 'unknown');
@@ -240,13 +255,27 @@ function renderRecordedRun(record) {
     diagnosisCost.className = 'help';
     diagnosisCost.textContent = 'Diagnosis · ' + row.diagnosis_seconds.toFixed(3) + ' s · ' +
       (row.diagnosis_usage?.total_tokens ?? 'unknown') + ' tokens';
-    panel.append(heading, source, inputHeading, input, answerHeading, answer, verdict, selectorCost, diagnosisCost);
-    get('recorded-pair').append(panel);
+    panel.append(heading, source, inputHeading, input, answerHeading, answer, verdict, why, selectorCost, diagnosisCost);
+    panels.push(panel);
   }
-  get('recorded-runs').hidden = false;
+  get('recorded-pair').replaceChildren(...panels);
 }
 
-renderRecordedRun(globalThis.recordedRun);
+const recordedRuns = globalThis.recordedRuns || {};
+const recordedCaseIds = Object.keys(recordedRuns);
+if (recordedCaseIds.length) {
+  const select = get('recorded-case');
+  for (const id of recordedCaseIds) {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = id;
+    select.append(option);
+  }
+  select.value = recordedCaseIds[0];
+  select.addEventListener('change', () => renderRecordedRun(select.value, recordedRuns[select.value]));
+  renderRecordedRun(select.value, recordedRuns[select.value]);
+  get('recorded-runs').hidden = false;
+}
 </script>
 </body>
 </html>
