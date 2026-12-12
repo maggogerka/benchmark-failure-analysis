@@ -63,4 +63,12 @@ python evaluate.py docs/smoke-s01.json docs/smoke-s02-s04.json --reviews docs/sm
 
 ## Pilot plan
 
-The [draft pilot plan](docs/pilot-plan.md) proposes scenario families, a family-level dev and holdout split, and example annotations for review before any pilot runs.
+The [pilot plan](docs/pilot-plan.md) describes the family split and review procedure. The [12 dev cases](pilot/dev.json) and their [annotation table](pilot/dev-review.md) are public. The 24 holdout cases and annotations are in the local, ignored `private/` directory.
+
+```powershell
+python pilot.py --split dev --table
+python pilot.py --split all
+python run.py --dataset pilot --split dev --model $model --runtime-version 'YOUR LM STUDIO AND ENGINE VERSIONS'
+```
+
+The pilot rule checks setup or dispatch first and opens Runner log. Value or collection comparison selects Grader trace. Artifact or schema validation selects Output file. The fallback is Runner log. The selector receives the same initial facts and source descriptions. All three methods use one diagnostician prompt per run. Use `--dev-prompt v1` for the first dev prompt instead of the default `v2`. Smoke commands retain their existing defaults and rule. Holdout inference awaits manifest and label review.

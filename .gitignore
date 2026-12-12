@@ -9,4 +9,5 @@ __pycache__/
 .env.*
 *.gguf
 /runs/
+/private/
 /.browser-test/

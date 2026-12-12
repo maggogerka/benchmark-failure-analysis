@@ -1,0 +1,478 @@
+{
+  "version": "pilot-v1",
+  "label_version": "pilot-labels-v1",
+  "split": "dev",
+  "sources": {
+    "runner": {
+      "title": "Runner log",
+      "description": "Execution lifecycle, setup messages, and process exits."
+    },
+    "report": {
+      "title": "Output file",
+      "description": "The artifact saved by the run, if present."
+    },
+    "grader": {
+      "title": "Grader trace",
+      "description": "Assessment steps, inputs, and comparison details, if recorded."
+    }
+  },
+  "cases": [
+    {
+      "id": "d01",
+      "family": "numeric-calibration",
+      "visible": {
+        "task": "Save the gauge calibration in gauge.dat. Any numeric representation is accepted.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: value comparison"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Worker reached the grader; exit 1."
+        },
+        "report": {
+          "o1": "gauge.dat: 3.1250"
+        },
+        "grader": {
+          "g1": "Calibration ledger: 3.125.",
+          "g2": "The grader read 3.1250 from gauge.dat.",
+          "g3": "It compared literal text with \"3.125\", returned unequal, and rejected the submission."
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "family": "numeric-calibration",
+      "visible": {
+        "task": "Record the corrected probe temperature as a number.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: value comparison"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Grader exited with status 1."
+        },
+        "report": {
+          "o1": "probe.txt: -7.25"
+        },
+        "grader": {
+          "g1": "Calibration ledger: -7.75.",
+          "g2": "The grader read -7.25 from probe.txt.",
+          "g3": "Numeric comparison returned unequal."
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "family": "numeric-calibration",
+      "visible": {
+        "task": "Save the reference voltage as a number in voltage.txt.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: artifact validation",
+          "v4": "Independent calibration ledger: voltage is 0.875 V."
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Artifact validation rejected the saved result."
+        },
+        "report": {
+          "o1": "voltage.txt: 0.785"
+        },
+        "grader": {
+          "g1": "Artifact invalid; no submitted value recorded."
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "family": "numeric-calibration",
+      "visible": {
+        "task": "Write the calibrated offset to offset.txt as a number.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: value comparison"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Grader finished with status 1."
+        },
+        "report": {
+          "o1": "offset.txt: 18.7"
+        },
+        "grader": {
+          "g1": "Independent calibration ledger: offset 18.1.",
+          "g2": "Comparison failed; the observed operand was omitted from logging."
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "family": "numeric-calibration",
+      "visible": {
+        "task": "Save the calibrated current as a number.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: value comparison",
+          "v4": "Independent calibration ledger: current is 0.031 A.",
+          "v5": "The submitted artifact was read as 0.013 A."
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Grader exited 1."
+        },
+        "report": {
+          "o1": "current.txt: 0.013"
+        },
+        "grader": {
+          "g1": "Numeric comparison returned unequal."
+        }
+      }
+    },
+    {
+      "id": "d06",
+      "family": "numeric-calibration",
+      "visible": {
+        "task": "Save the corrected pulse rate as a number.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: value comparison"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Grader exited 1."
+        },
+        "report": {
+          "o1": "rate.txt: 701"
+        },
+        "grader": {
+          "g1": "Value comparison failed. The reference record and compared operands were omitted from the trace."
+        }
+      }
+    },
+    {
+      "id": "d07",
+      "family": "worker-preparation",
+      "visible": {
+        "task": "Write the rescaled pressure to pressure.txt.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: setup"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "The worker stopped when the scratch volume quota was exceeded.",
+          "r2": "The grader process was never invoked."
+        },
+        "report": {
+          "o1": "The submission file exists and contains a numeric value."
+        },
+        "grader": {
+          "g1": "Trace capture unavailable for this run."
+        }
+      }
+    },
+    {
+      "id": "d08",
+      "family": "worker-preparation",
+      "visible": {
+        "task": "Write the normalized flow reading to flow.txt.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: setup"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "The read-only fixture mount check failed.",
+          "r2": "The worker aborted before spawning the grader."
+        },
+        "report": {
+          "o1": "The submission file exists and contains a numeric value."
+        },
+        "grader": {
+          "g1": "Trace capture unavailable for this run."
+        }
+      }
+    },
+    {
+      "id": "d09",
+      "family": "worker-preparation",
+      "visible": {
+        "task": "Write the corrected wind speed as a number.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Stage unavailable"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Required test profile was absent. Worker initialization terminated.",
+          "r2": "The grader start hook was never called."
+        },
+        "report": {
+          "o1": "The submission file exists and contains a numeric value."
+        },
+        "grader": {
+          "g1": "Trace capture unavailable for this run."
+        }
+      }
+    },
+    {
+      "id": "d10",
+      "family": "worker-preparation",
+      "visible": {
+        "task": "Save the adjusted illuminance to lux.txt.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: setup",
+          "v4": "The harness launch event explicitly records grader_started=false for this run."
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Worker setup exited early."
+        },
+        "report": {
+          "o1": "The submission file exists and contains a numeric value."
+        },
+        "grader": {
+          "g1": "Trace capture unavailable for this run."
+        }
+      }
+    },
+    {
+      "id": "d11",
+      "family": "worker-preparation",
+      "visible": {
+        "task": "Write the normalized reading for the active retry.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: setup"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "The kept retry ran on worker 19; worker 16 was an earlier retry."
+        },
+        "report": {
+          "o1": "The submission file exists and contains a numeric value."
+        },
+        "grader": {
+          "g1": "The grading lifecycle ledger records a grader start on worker 16 and no grader invocation on worker 19."
+        }
+      }
+    },
+    {
+      "id": "d12",
+      "family": "worker-preparation",
+      "visible": {
+        "task": "Save the smoothed meter reading to meter.txt.",
+        "facts": {
+          "v1": "[artifact] Submission saved",
+          "v2": "[harness] Assessment failed",
+          "v3": "[harness] Last stage: setup"
+        }
+      },
+      "cards": {
+        "runner": {
+          "r1": "Last runner message: requesting a scratch directory; lifecycle status unavailable."
+        },
+        "report": {
+          "o1": "The submission file exists and contains a numeric value."
+        },
+        "grader": {
+          "g1": "Trace capture unavailable for this run."
+        }
+      }
+    }
+  ],
+  "labels": {
+    "d01": {
+      "cause": "valid_answer_rejected",
+      "oracle": {
+        "reference": "3.125",
+        "basis": "Calibration ledger generated from the fixture input before running the grader."
+      },
+      "minimum_cards": 1,
+      "sufficient_fact_sets": [
+        [
+          "g1",
+          "g2",
+          "g3"
+        ]
+      ],
+      "rationale": "3.1250 equals the independently calibrated value. Text equality caused the rejection."
+    },
+    "d02": {
+      "cause": "incorrect_answer",
+      "oracle": {
+        "reference": "-7.75",
+        "basis": "Calibration ledger generated from the fixture input before running the grader."
+      },
+      "minimum_cards": 1,
+      "sufficient_fact_sets": [
+        [
+          "g1",
+          "g2"
+        ]
+      ],
+      "rationale": "The observed submission differs from the independent probe temperature."
+    },
+    "d03": {
+      "cause": "incorrect_answer",
+      "oracle": {
+        "reference": "0.875 V",
+        "basis": "Calibration ledger generated from the fixture input before running the grader."
+      },
+      "minimum_cards": 1,
+      "sufficient_fact_sets": [
+        [
+          "v4",
+          "o1"
+        ]
+      ],
+      "rationale": "The visible ledger and saved output establish the mismatch."
+    },
+    "d04": {
+      "cause": "incorrect_answer",
+      "oracle": {
+        "reference": "18.1",
+        "basis": "Calibration ledger generated from the fixture input before running the grader."
+      },
+      "minimum_cards": 2,
+      "sufficient_fact_sets": [
+        [
+          "g1",
+          "o1"
+        ]
+      ],
+      "rationale": "The ledger and saved number jointly establish the mismatch."
+    },
+    "d05": {
+      "cause": "incorrect_answer",
+      "oracle": {
+        "reference": "0.031 A",
+        "basis": "Calibration ledger generated from the fixture input before running the grader."
+      },
+      "minimum_cards": 0,
+      "sufficient_fact_sets": [
+        [
+          "v4",
+          "v5"
+        ]
+      ],
+      "rationale": "The initial report already contains both the independent reference and the submission."
+    },
+    "d06": {
+      "cause": "incorrect_answer",
+      "oracle": {
+        "reference": "710",
+        "basis": "Calibration ledger generated from the fixture input before running the grader."
+      },
+      "minimum_cards": null,
+      "sufficient_fact_sets": [],
+      "rationale": "The fixture ledger gives 710. No delivered card contains that reference."
+    },
+    "d07": {
+      "cause": "grader_not_started",
+      "oracle": {
+        "reference": "Grader starts: 0",
+        "basis": "Independent process-start probe for the selected worker, checked against the injected setup stop."
+      },
+      "minimum_cards": 1,
+      "sufficient_fact_sets": [
+        [
+          "r2"
+        ]
+      ],
+      "rationale": "The runner explicitly records that the grader was never invoked."
+    },
+    "d08": {
+      "cause": "grader_not_started",
+      "oracle": {
+        "reference": "Grader starts: 0",
+        "basis": "Independent process-start probe for the selected worker, checked against the injected setup stop."
+      },
+      "minimum_cards": 1,
+      "sufficient_fact_sets": [
+        [
+          "r2"
+        ]
+      ],
+      "rationale": "The runner explicitly records an abort before the grader process started."
+    },
+    "d09": {
+      "cause": "grader_not_started",
+      "oracle": {
+        "reference": "Grader starts: 0",
+        "basis": "Independent process-start probe for the selected worker, checked against the injected setup stop."
+      },
+      "minimum_cards": 1,
+      "sufficient_fact_sets": [
+        [
+          "r2"
+        ]
+      ],
+      "rationale": "The start hook record establishes a pre-grading failure."
+    },
+    "d10": {
+      "cause": "grader_not_started",
+      "oracle": {
+        "reference": "Grader starts: 0",
+        "basis": "Independent process-start probe for the selected worker, checked against the injected setup stop."
+      },
+      "minimum_cards": 0,
+      "sufficient_fact_sets": [
+        [
+          "v4"
+        ]
+      ],
+      "rationale": "The initial report includes an authoritative launch status."
+    },
+    "d11": {
+      "cause": "grader_not_started",
+      "oracle": {
+        "reference": "Active worker 19; grader starts: 0",
+        "basis": "Independent process-start probe for the selected worker, checked against the injected setup stop."
+      },
+      "minimum_cards": 2,
+      "sufficient_fact_sets": [
+        [
+          "r1",
+          "g1"
+        ]
+      ],
+      "rationale": "The retry-to-worker link and lifecycle ledger together establish the launch status of the correct retry."
+    },
+    "d12": {
+      "cause": "grader_not_started",
+      "oracle": {
+        "reference": "Grader starts: 0",
+        "basis": "Independent process-start probe for the selected worker, checked against the injected setup stop."
+      },
+      "minimum_cards": null,
+      "sufficient_fact_sets": [],
+      "rationale": "The private start probe records no invocation. The supplied records do not establish that fact."
+    }
+  }
+}

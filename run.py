@@ -7,6 +7,8 @@ from tempfile import NamedTemporaryFile
 from time import perf_counter
 from uuid import uuid4
 
+from pilot import RULE_VERSION, fixed_pilot_source, load_pilot
+
 
 ROOT = Path(__file__).resolve().parent
 METHODS = ("No extra evidence", "Fixed rule", "Context-based selection")
@@ -24,10 +26,23 @@ Use grader_not_started only when evidence shows the run stopped before the grade
 Use unresolved when the evidence cannot establish a cause, and say what is missing.
 A grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.
 Cite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant."""
+PILOT_DIAGNOSIS_PROMPT = DIAGNOSIS_PROMPT + """
+Treat an explicit lifecycle flag for the failed attempt as direct evidence about whether grading started.
+A missing trace or omitted operand is a limit on observation. State what is unknown and avoid attributing
+the failure to a missing log field. Check claims about artifact existence against the initial report."""
 
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_experiment(dataset, split):
+    if dataset == "smoke" and split in (None, "smoke"):
+        return "smoke", read_json(ROOT / "cases.json"), read_json(ROOT / "labels.json")
+    if dataset == "pilot" and split in ("dev", "holdout"):
+        data = load_pilot(split)
+        return split, data, data["labels"]
+    raise ValueError("use --dataset smoke with --split smoke, or --dataset pilot with --split dev or holdout")
 
 
 def save_run(path, record):
@@ -50,14 +65,15 @@ def fixed_source(visible):
     return "runner"
 
 
-def pick_source(case, sources, method, ask):
+def pick_source(case, sources, method, ask, pilot=False):
     if method == METHODS[0]:
         return None, None
-    if method == METHODS[1]:
-        return fixed_source(case["visible"]), None
 
-    # Forward descriptions only, so neither the case ID nor unopened facts can influence selection.
+    # Both selectors start with the visible report and the same neutral descriptions.
     selector_input = {"visible": case["visible"], "sources": sources}
+    if method == METHODS[1]:
+        chosen = fixed_pilot_source(selector_input) if pilot else fixed_source(selector_input["visible"])
+        return chosen, None
     fields = {"source_id": {"type": "string", "enum": list(sources)}}
     call = ask(SELECT_PROMPT, selector_input, fields)
     answer = call["answer"]
@@ -80,7 +96,7 @@ def build_diagnosis_input(case, source_id):
     }
 
 
-def diagnose(diagnosis_input, ask):
+def diagnose(diagnosis_input, ask, prompt=DIAGNOSIS_PROMPT):
     fact_ids = set(diagnosis_input["visible"]["facts"])
     if diagnosis_input["opened_source"]:
         fact_ids.update(diagnosis_input["opened_source"]["facts"])
@@ -89,7 +105,7 @@ def diagnose(diagnosis_input, ask):
         "evidence_ids": {"type": "array", "items": {"type": "string", "enum": sorted(fact_ids)}},
         "short_reason": {"type": "string"},
     }
-    call = ask(DIAGNOSIS_PROMPT, diagnosis_input, fields)
+    call = ask(prompt, diagnosis_input, fields)
     if call["error"]:
         return call
     answer = call["answer"]
@@ -172,11 +188,11 @@ def ask_model(port, model, prompt, data, fields):
     return result
 
 
-def run_case(case, sources, ask):
+def run_case(case, sources, ask, pilot=False, diagnosis_prompt=DIAGNOSIS_PROMPT):
     records = []
     for method in METHODS:
         start = perf_counter()
-        source_id, selector = pick_source(case, sources, method, ask)
+        source_id, selector = pick_source(case, sources, method, ask, pilot=pilot)
         selection_seconds = round(perf_counter() - start, 6)
         diagnosis_input = None
         diagnosis = None
@@ -186,7 +202,7 @@ def run_case(case, sources, ask):
                 error = "missing_source"
             else:
                 diagnosis_input = build_diagnosis_input(case, source_id)
-                diagnosis = diagnose(diagnosis_input, ask)
+                diagnosis = diagnose(diagnosis_input, ask, diagnosis_prompt)
                 error = diagnosis["error"]
         records.append({
             "id": uuid4().hex,
@@ -202,15 +218,31 @@ def run_case(case, sources, ask):
 
 
 def main():
-    dataset = read_json(ROOT / "cases.json")
-    parser = argparse.ArgumentParser(description="Run the synthetic smoke cases with local LM Studio.")
+    parser = argparse.ArgumentParser(description="Run smoke cases or the pilot dev split with local LM Studio.")
+    parser.add_argument("--dataset", choices=("smoke", "pilot"), default="smoke")
+    parser.add_argument("--split", choices=("smoke", "dev", "holdout"))
     parser.add_argument("--model", required=True, help="exact identifier shown by lms ps")
     parser.add_argument("--port", type=int, default=1234)
     parser.add_argument("--runtime-version", required=True, help="LM Studio or llmster and engine versions")
     parser.add_argument("--model-digest", help="SHA-256 of the GGUF, if available")
-    parser.add_argument("--case", action="append", choices=[case["id"] for case in dataset["cases"]])
+    parser.add_argument("--case", action="append", help="case ID in the selected split; repeat to select multiple")
+    parser.add_argument("--dev-prompt", choices=("v1", "v2"),
+                        help="dev diagnosis prompt version; defaults to v2 for --split dev")
     parser.add_argument("--output", type=Path, help="output JSON path, defaults to a new file under runs/")
     args = parser.parse_args()
+    if args.split == "holdout":
+        parser.error("holdout inference is gated pending review of the freeze manifest")
+    try:
+        split, dataset, _ = load_experiment(args.dataset, args.split)
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(str(error))
+    unknown = set(args.case or ()) - {case["id"] for case in dataset["cases"]}
+    if unknown:
+        parser.error(f"unknown case IDs for {split}: {', '.join(sorted(unknown))}")
+    if args.dev_prompt and split != "dev":
+        parser.error("--dev-prompt is only available for the pilot dev split")
+    prompt_version = (args.dev_prompt or "v2") if split == "dev" else None
+    diagnosis_prompt = PILOT_DIAGNOSIS_PROMPT if prompt_version == "v2" else DIAGNOSIS_PROMPT
     try:
         models = local_json(args.port, "/api/v1/models")["models"]
     except (HTTPException, OSError, ValueError, KeyError):
@@ -229,7 +261,7 @@ def main():
         "id": run_id,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "dataset_version": dataset["version"],
-        "split": "smoke",
+        "split": split,
         "model": {"id": args.model, "key": model_info["key"], "file_sha256": args.model_digest,
                   "quantization": model_info.get("quantization"), "loaded_config": config},
         "runtime": args.runtime_version,
@@ -237,6 +269,9 @@ def main():
         "assigned": [case["id"] for case in assigned],
         "cases": {},
     }
+    if split == "dev":
+        record.update(label_version=dataset["label_version"], fixed_rule_version=RULE_VERSION,
+                      diagnosis_prompt_version=prompt_version)
     path = args.output or ROOT / "runs" / f"{run_id}.json"
     if path.exists():
         parser.error("choose a new output file")
@@ -245,7 +280,8 @@ def main():
         return ask_model(args.port, args.model, prompt, data, fields)
 
     for case in assigned:
-        record["cases"][case["id"]] = run_case(case, dataset["sources"], ask)
+        record["cases"][case["id"]] = run_case(case, dataset["sources"], ask, pilot=split == "dev",
+                                               diagnosis_prompt=diagnosis_prompt)
         save_run(path, record)
         print(case["id"], [(row["method"], row["source_id"], row["error"])
                            for row in record["cases"][case["id"]]], flush=True)

@@ -4,7 +4,8 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from run import METHODS, ROOT, read_json
+from pilot import coverage
+from run import METHODS, load_experiment, read_json
 
 
 def available_facts(row):
@@ -62,11 +63,9 @@ def summarize(rows, labels, cases, reviews):
             counts["cause_correct"] += result["cause_correct"] is True
             if "abstention" in result:
                 abstention_explanations[result["abstention"]["explanation_supported"]] += 1
-            needed = [set(group) for group in label["sufficient_fact_sets"]]
-            case = cases[case_id]
-            visible = set(case["visible"]["facts"])
-            sufficient_cards = [source for source, facts in case["cards"].items()
-                                if any(group <= visible | set(facts) for group in needed)]
+            enough = coverage(cases[case_id], label)
+            sufficient_cards = [source for source in cases[case_id]["cards"]
+                                if not enough["visible"] and enough[source]]
             counts["can_select_sufficient_source"] += bool(sufficient_cards)
             counts["selected_sufficient_source"] += row["source_id"] in sufficient_cards
             for stage, cost in costs.items():
@@ -111,15 +110,21 @@ def summarize(rows, labels, cases, reviews):
 def main():
     parser = argparse.ArgumentParser(description="Evaluate the assigned cases, including technical errors.")
     parser.add_argument("runs", type=Path, nargs="+")
+    parser.add_argument("--dataset", choices=("smoke", "pilot"), default="smoke")
+    parser.add_argument("--split", choices=("smoke", "dev", "holdout"))
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--review-sheet", action="store_true", help="print answers for method-blind review")
     output.add_argument("--export", type=Path, help="write the walkthrough's recorded examples as JavaScript")
     parser.add_argument("--reviews", type=Path, action="append", default=[],
                         help="JSON object mapping record IDs to true/false reason verdicts; repeat for more files")
     args = parser.parse_args()
-    dataset = read_json(ROOT / "cases.json")
+    try:
+        split, dataset, labels = load_experiment(args.dataset, args.split)
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(str(error))
+    if args.export and split != "smoke":
+        parser.error("the walkthrough replays recorded smoke cases")
     cases = {case["id"]: case for case in dataset["cases"]}
-    labels = read_json(ROOT / "labels.json")
     reviews = {}
     for path in args.reviews:
         batch = read_json(path)
@@ -132,9 +137,12 @@ def main():
     origins = {}
     for path in args.runs:
         bundle = read_json(path)
-        if bundle["dataset_version"] != dataset["version"]:
-            parser.error(f"{path} has a different dataset version")
+        if (bundle["dataset_version"] != dataset["version"] or bundle.get("split", "smoke") != split
+                or bundle.get("label_version") != dataset.get("label_version")):
+            parser.error(f"{path} has a different dataset version, label version or split")
         for case_id in bundle["assigned"]:
+            if case_id not in cases:
+                parser.error(f"{path} assigns {case_id} outside {split}")
             if case_id in rows:
                 parser.error(f"duplicate assignment for {case_id}")
             assignments = {row["method"]: row for row in bundle["cases"].get(case_id, [])}
@@ -192,6 +200,15 @@ def main():
             parser.error("export needs recorded diagnoses for s01 or s03")
         args.export.write_text("globalThis.recordedRuns = " + json.dumps(recorded, indent=2) + ";\n", encoding="utf-8")
     else:
+        if split != "smoke":
+            family_rows = {}
+            for case_id, assignments in rows.items():
+                family_rows.setdefault(cases[case_id]["family"], {})[case_id] = assignments
+            summary["families"] = {}
+            for family, members in family_rows.items():
+                family_summary = summarize(members, labels, cases, reviews)
+                del family_summary["assessments"]
+                summary["families"][family] = family_summary
         print(json.dumps(summary, indent=2))
 
 
