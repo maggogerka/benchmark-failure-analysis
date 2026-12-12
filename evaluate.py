@@ -1,10 +1,12 @@
 import argparse
+import hashlib
 import json
 import os
 from collections import Counter
 from pathlib import Path
+from random import Random
 
-from pilot import coverage
+from pilot import PATHS, coverage, validate_split
 from run import METHODS, load_experiment, read_json
 
 
@@ -107,6 +109,29 @@ def summarize(rows, labels, cases, reviews):
     return {"methods": summary, "context_vs_fixed": dict(pairs), "assessments": assessments}
 
 
+def review_sheet(rows, labels, assessments, reviews, shuffle_seed=None):
+    sheet = {}
+    for case_id, assignments in rows.items():
+        for row in assignments.values():
+            record_id = row["id"]
+            result = assessments[record_id]
+            if shuffle_seed is not None:
+                # All valid holdout answers remain reviewable, without method or selector metadata.
+                pending = not row["error"] and row["diagnosis"] is not None and record_id not in reviews
+            else:
+                pending = result["outcome"] == "needs_reason_review" or (
+                    "abstention" in result and result["abstention"]["explanation_supported"] is None
+                )
+            if pending:
+                sheet[record_id] = {"input": row["diagnosis_input"], "answer": row["diagnosis"]["answer"],
+                                    "label": labels[case_id]}
+    if shuffle_seed is None:
+        return sheet
+    entries = list(sheet.items())
+    Random(shuffle_seed).shuffle(entries)
+    return dict(entries)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Evaluate the assigned cases, including technical errors.")
     parser.add_argument("runs", type=Path, nargs="+")
@@ -118,8 +143,17 @@ def main():
     parser.add_argument("--reviews", type=Path, action="append", default=[],
                         help="JSON object mapping record IDs to true/false reason verdicts; repeat for more files")
     args = parser.parse_args()
+    holdout_hash = None
     try:
-        split, dataset, labels = load_experiment(args.dataset, args.split)
+        if args.dataset == "pilot" and args.split == "holdout":
+            split = "holdout"
+            dataset_bytes = PATHS[split].read_bytes()
+            dataset = json.loads(dataset_bytes)
+            validate_split(dataset, split)
+            labels = dataset["labels"]
+            holdout_hash = hashlib.sha256(dataset_bytes).hexdigest()
+        else:
+            split, dataset, labels = load_experiment(args.dataset, args.split)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
     if args.export and split != "smoke":
@@ -140,6 +174,8 @@ def main():
         if (bundle["dataset_version"] != dataset["version"] or bundle.get("split", "smoke") != split
                 or bundle.get("label_version") != dataset.get("label_version")):
             parser.error(f"{path} has a different dataset version, label version or split")
+        if split == "holdout" and bundle.get("holdout_dataset_sha256") != holdout_hash:
+            parser.error(f"{path} does not match the recorded holdout data and labels")
         for case_id in bundle["assigned"]:
             if case_id not in cases:
                 parser.error(f"{path} assigns {case_id} outside {split}")
@@ -157,16 +193,9 @@ def main():
 
     summary = summarize(rows, labels, cases, reviews)
     if args.review_sheet:
-        sheet = {}
-        for case_id, assignments in rows.items():
-            for row in assignments.values():
-                result = summary["assessments"][row["id"]]
-                if result["outcome"] == "needs_reason_review" or (
-                    "abstention" in result and result["abstention"]["explanation_supported"] is None
-                ):
-                    sheet[row["id"]] = {"input": row["diagnosis_input"], "answer": row["diagnosis"]["answer"],
-                                        "label": labels[case_id]}
-        print(json.dumps(sheet, indent=2, sort_keys=True))
+        seed = "|".join(sorted({bundle["id"] for _, bundle in origins.values()})) if split == "holdout" else None
+        sheet = review_sheet(rows, labels, summary["assessments"], reviews, shuffle_seed=seed)
+        print(json.dumps(sheet, indent=2, sort_keys=seed is None))
     elif args.export:
         # These smoke cases illustrate failures in diagnosis and source selection.
         recorded = {}

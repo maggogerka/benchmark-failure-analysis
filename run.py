@@ -7,7 +7,8 @@ from tempfile import NamedTemporaryFile
 from time import perf_counter
 from uuid import uuid4
 
-from pilot import RULE_VERSION, fixed_pilot_source, load_pilot
+from holdout import file_sha256, require_approval, validate_lock
+from pilot import FALLBACK, PATHS, RULE_VERSION, STAGES, fixed_pilot_source, load_pilot, validate_split_pair
 
 
 ROOT = Path(__file__).resolve().parent
@@ -43,6 +44,34 @@ def load_experiment(dataset, split):
         data = load_pilot(split)
         return split, data, data["labels"]
     raise ValueError("use --dataset smoke with --split smoke, or --dataset pilot with --split dev or holdout")
+
+
+def holdout_configuration(model, runtime):
+    return {
+        "fixed_rule": {
+            "version": RULE_VERSION,
+            "priority": [{"last_stage": list(stages), "source_id": source} for stages, source in STAGES],
+            "fallback": FALLBACK,
+        },
+        "prompts": {"selector": SELECT_PROMPT, "diagnosis_version": "v2", "diagnosis": PILOT_DIAGNOSIS_PROMPT},
+        "request_settings": SETTINGS,
+        "model": model,
+        "runtime": runtime,
+        "metrics": read_json(ROOT / "pilot" / "manifest-draft.json")["metrics"],
+        "case_count": 24,
+        "methods": list(METHODS),
+        "max_opened_cards": 1,
+        "run_order": [
+            "Process every case in dataset order and every method in the listed order.",
+            "Log the visible inputs, response or error, and per-call costs before proceeding to the next case.",
+        ],
+        "review_order": [
+            "Record manual approval of the local manifest after reviewing the labels, before inference.",
+            "After inference, review the shuffled sheet with method names hidden.",
+            "Compare each explanation to its supplied facts and reference; save verdicts keyed by opaque response ID.",
+            "Score with the recorded method assignments after review; retain the initial run and document any correction separately.",
+        ],
+    }
 
 
 def save_run(path, record):
@@ -218,7 +247,7 @@ def run_case(case, sources, ask, pilot=False, diagnosis_prompt=DIAGNOSIS_PROMPT)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run smoke cases or the pilot dev split with local LM Studio.")
+    parser = argparse.ArgumentParser(description="Run smoke or pilot cases with local LM Studio.")
     parser.add_argument("--dataset", choices=("smoke", "pilot"), default="smoke")
     parser.add_argument("--split", choices=("smoke", "dev", "holdout"))
     parser.add_argument("--model", required=True, help="exact identifier shown by lms ps")
@@ -228,21 +257,51 @@ def main():
     parser.add_argument("--case", action="append", help="case ID in the selected split; repeat to select multiple")
     parser.add_argument("--dev-prompt", choices=("v1", "v2"),
                         help="dev diagnosis prompt version; defaults to v2 for --split dev")
+    parser.add_argument("--manifest", type=Path, help="approved local freeze manifest for holdout")
+    parser.add_argument("--model-file", type=Path, help="local GGUF file checked against the holdout manifest")
     parser.add_argument("--output", type=Path, help="output JSON path, defaults to a new file under runs/")
     args = parser.parse_args()
-    if args.split == "holdout":
-        parser.error("holdout inference is gated pending review of the freeze manifest")
+    manifest = None
+    model_digest = args.model_digest
     try:
-        split, dataset, _ = load_experiment(args.dataset, args.split)
-    except (OSError, ValueError, KeyError) as error:
+        if args.split == "holdout":
+            if args.dataset != "pilot" or args.manifest is None:
+                raise ValueError("holdout requires --dataset pilot and an approved --manifest")
+            manifest = read_json(args.manifest)
+            require_approval(manifest)
+            if args.case or args.dev_prompt:
+                raise ValueError("the holdout lock requires all cases and diagnosis prompt v2")
+            dataset_bytes = PATHS["holdout"].read_bytes()
+            dataset = json.loads(dataset_bytes)
+            split = "holdout"
+            validate_split_pair(load_pilot("dev"), dataset)
+            approved_model = manifest["configuration"]["model"]
+            configuration = holdout_configuration({**approved_model, "id": args.model}, args.runtime_version)
+            validate_lock(manifest, dataset_bytes, configuration)
+            if args.model_file is None:
+                raise ValueError("holdout requires --model-file to verify the local GGUF")
+            model_digest = file_sha256(args.model_file)
+            if model_digest != approved_model["file_sha256"] or args.model_digest not in (None, model_digest):
+                raise ValueError("local GGUF does not match the approved model hash")
+        else:
+            if args.manifest or args.model_file:
+                raise ValueError("--manifest and --model-file apply only to holdout")
+            split, dataset, _ = load_experiment(args.dataset, args.split)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.error(str(error))
     unknown = set(args.case or ()) - {case["id"] for case in dataset["cases"]}
     if unknown:
         parser.error(f"unknown case IDs for {split}: {', '.join(sorted(unknown))}")
     if args.dev_prompt and split != "dev":
         parser.error("--dev-prompt is only available for the pilot dev split")
-    prompt_version = (args.dev_prompt or "v2") if split == "dev" else None
+    prompt_version = (args.dev_prompt or "v2") if split != "smoke" else None
     diagnosis_prompt = PILOT_DIAGNOSIS_PROMPT if prompt_version == "v2" else DIAGNOSIS_PROMPT
+    run_id = uuid4().hex
+    path = args.output or ROOT / ("private" if manifest else "runs") / f"{run_id}.json"
+    if manifest and not path.resolve().is_relative_to((ROOT / "private").resolve()):
+        parser.error("holdout run records belong under private/")
+    if path.exists():
+        parser.error("choose a new output file")
     try:
         models = local_json(args.port, "/api/v1/models")["models"]
     except (HTTPException, OSError, ValueError, KeyError):
@@ -255,32 +314,39 @@ def main():
     config = instance["config"]
     if config["context_length"] != 4096 or config["parallel"] != 1:
         parser.error("load the model with --context-length 4096 --parallel 1")
+    model = {"id": args.model, "key": model_info["key"], "file_sha256": model_digest,
+             "quantization": model_info.get("quantization"), "loaded_config": config}
+    if manifest and model != approved_model:
+        parser.error("loaded model configuration does not match the approved hash")
     assigned = [case for case in dataset["cases"] if not args.case or case["id"] in args.case]
-    run_id = uuid4().hex
     record = {
         "id": run_id,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "dataset_version": dataset["version"],
         "split": split,
-        "model": {"id": args.model, "key": model_info["key"], "file_sha256": args.model_digest,
-                  "quantization": model_info.get("quantization"), "loaded_config": config},
+        "model": model,
         "runtime": args.runtime_version,
         "model_already_loaded": True,
         "assigned": [case["id"] for case in assigned],
         "cases": {},
     }
-    if split == "dev":
+    if split != "smoke":
         record.update(label_version=dataset["label_version"], fixed_rule_version=RULE_VERSION,
                       diagnosis_prompt_version=prompt_version)
-    path = args.output or ROOT / "runs" / f"{run_id}.json"
-    if path.exists():
-        parser.error("choose a new output file")
+    if manifest:
+        record.update(holdout_dataset_sha256=manifest["dataset_sha256"], holdout_lock_sha256=manifest["lock_sha256"])
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("x", encoding="utf-8") as file:
+                json.dump(record, file, indent=2)
+        except OSError as error:
+            parser.error(str(error))
 
     def ask(prompt, data, fields):
         return ask_model(args.port, args.model, prompt, data, fields)
 
     for case in assigned:
-        record["cases"][case["id"]] = run_case(case, dataset["sources"], ask, pilot=split == "dev",
+        record["cases"][case["id"]] = run_case(case, dataset["sources"], ask, pilot=split != "smoke",
                                                diagnosis_prompt=diagnosis_prompt)
         save_run(path, record)
         print(case["id"], [(row["method"], row["source_id"], row["error"])
