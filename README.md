@@ -33,7 +33,7 @@ Replace the version text with the installed runtime and engine versions from LM 
 1. In [cases.json](cases.json), find `s01`. The initial report says the assessment reached comparison. The Grader trace quotes the independent reference of `24`, the submitted `24.0`, and the result of the exact-text comparison.
 2. Read `pick_source` and `build_diagnosis_input` in [run.py](run.py). The case ID stays outside both prompts. The selector receives descriptions, and the diagnostician receives the initial report and at most one card.
 3. Check `diagnosis.request`, `diagnosis.raw_response`, and `diagnosis.usage` in the output JSON. In [labels.json](labels.json), the three grader facts are sufficient for `s01`.
-4. In [evaluate.py](evaluate.py), `assess` checks the cause, citations, and explanation review. Use the review sheet before looking at method names. Record `true` when the cited facts establish the stated cause and the supplied input supports the explanation's details. Otherwise record `false`. Save the booleans in a JSON object keyed by record ID and pass the file with `--reviews`.
+4. In [evaluate.py](evaluate.py), `assess` checks the cause, citations, and explanation review. Use the review sheet before looking at method names. For a definitive answer, record `true` when the cited facts establish the stated cause and the supplied input supports the explanation's details. For `unresolved`, record `true` when the available evidence supports every factual or causal claim in the explanation, including what information is missing. Otherwise record `false`. Save the booleans in a JSON object keyed by record ID and pass the file with `--reviews`.
 
 The denominator includes every assigned case. A correct label can lack support. The summary records justified and unnecessary abstentions, technical errors, and selector and diagnosis costs. A missing semantic review remains pending. These four synthetic cases check the protocol and its implementation. The held-out pilot requires a family-level split and a review of the labeling and fixed rule.
 
@@ -54,7 +54,9 @@ Fixed rule produced one more supported diagnosis across these four cases and use
 
 The measurements start with Qwen already loaded and sum wall-clock request times and reported input and output tokens. The first setup attempt hit the output cap in all three diagnosis calls. A second setup attempt returned API errors before generation. Those attempts used different settings and are recorded separately. [Completed case s01](docs/smoke-s01.json), [completed cases s02–s04](docs/smoke-s02-s04.json), [setup token limit](docs/setup-s01-token-limit.json), [setup API errors](docs/setup-s01-api-errors.json)
 
+**Additional metric: abstention explanation support.** The denominator is all `unresolved` responses for each method, including explanations pending review. The original abstention counts use evidence sufficiency to judge the decision. For `s04`, both selectors justifiably abstained. Their explanations attributed the failure to missing items in the trace, which only shows that those items were omitted from the record. The explanation is supported for No extra evidence (1/1) and unsupported for both Fixed rule and Context-based selection (0/1 each). [Abstention reviews](docs/smoke-abstention-reviews.json)
+
 ```powershell
-python evaluate.py docs/smoke-s01.json docs/smoke-s02-s04.json --reviews docs/smoke-reviews.json
+python evaluate.py docs/smoke-s01.json docs/smoke-s02-s04.json --reviews docs/smoke-reviews.json --reviews docs/smoke-abstention-reviews.json
 python evaluate.py docs/smoke-s01.json docs/smoke-s02-s04.json --reviews docs/smoke-reviews.json --export docs/recorded-run.js
 ```

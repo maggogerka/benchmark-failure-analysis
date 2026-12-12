@@ -39,8 +39,23 @@ class EvaluateTests(unittest.TestCase):
             ("s03", "runner", "unnecessary_abstention"),
             ("s04", "grader", "justified_abstention"),
         ):
-            self.assertEqual(assess(row(case, source, "unresolved"), LABELS[case], {})["outcome"],
-                             expected)
+            result = assess(row(case, source, "unresolved"), LABELS[case], {})
+            self.assertEqual(result["outcome"], expected)
+            self.assertEqual(result["abstention"]["appropriate"], expected == "justified_abstention")
+            self.assertIsNone(result["abstention"]["explanation_supported"])
+
+    def test_s04_abstentions_are_appropriate_but_explanations_are_unsupported(self):
+        saved = read_json(ROOT / "docs" / "smoke-s02-s04.json")
+        reviews = read_json(ROOT / "docs" / "smoke-abstention-reviews.json")
+        for record in saved["cases"]["s04"][1:]:
+            with self.subTest(method=record["method"]):
+                self.assertIn("failed because", record["diagnosis"]["answer"]["short_reason"])
+                result = assess(record, LABELS["s04"], reviews)
+                self.assertEqual(result["outcome"], "justified_abstention")
+                self.assertEqual(result["abstention"], {
+                    "appropriate": True,
+                    "explanation_supported": False,
+                })
 
     def test_technical_error_is_not_abstention(self):
         record = {"error": "invalid_json", "diagnosis": None}

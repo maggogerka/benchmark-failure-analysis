@@ -26,8 +26,16 @@ def assess(row, label, reviews):
     sufficient = any(group <= available for group in required)
     correct = answer["cause"] == label["cause"]
     if answer["cause"] == "unresolved":
-        outcome = "unnecessary_abstention" if sufficient else "justified_abstention"
-    elif not correct or not any(group <= set(answer["evidence_ids"]) for group in required):
+        return {
+            "outcome": "unnecessary_abstention" if sufficient else "justified_abstention",
+            "cause_correct": correct,
+            "evidence_sufficient": sufficient,
+            "abstention": {
+                "appropriate": not sufficient,
+                "explanation_supported": reviews.get(row["id"]),
+            },
+        }
+    if not correct or not any(group <= set(answer["evidence_ids"]) for group in required):
         outcome = "unsupported_definitive"
     elif row["id"] not in reviews:
         outcome = "needs_reason_review"
@@ -43,6 +51,7 @@ def summarize(rows, labels, cases, reviews):
     assessments = {}
     for method in METHODS:
         counts = Counter()
+        abstention_explanations = Counter()
         costs = {stage: Counter() for stage in ("selector", "diagnosis")}
         for case_id, assignments in rows.items():
             row = assignments[method]
@@ -51,6 +60,8 @@ def summarize(rows, labels, cases, reviews):
             assessments[row["id"]] = result
             counts[result["outcome"]] += 1
             counts["cause_correct"] += result["cause_correct"] is True
+            if "abstention" in result:
+                abstention_explanations[result["abstention"]["explanation_supported"]] += 1
             needed = [set(group) for group in label["sufficient_fact_sets"]]
             case = cases[case_id]
             visible = set(case["visible"]["facts"])
@@ -72,6 +83,12 @@ def summarize(rows, labels, cases, reviews):
             "assigned": len(rows),
             **{name: counts[name] for name in outcomes},
             "cause_correct": counts["cause_correct"],
+            "abstention_explanation_support": {
+                "total_abstentions": sum(abstention_explanations.values()),
+                "supported": abstention_explanations[True],
+                "unsupported": abstention_explanations[False],
+                "pending_review": abstention_explanations[None],
+            },
             "selection_seconds": round(sum(assignment[method]["selection_seconds"]
                                            for assignment in rows.values()), 6),
             **({key: counts[key] for key in ("selected_sufficient_source", "can_select_sufficient_source")}
@@ -97,14 +114,20 @@ def main():
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--review-sheet", action="store_true", help="print answers for method-blind review")
     output.add_argument("--export", type=Path, help="write the walkthrough's illustrative pair as JavaScript")
-    parser.add_argument("--reviews", type=Path, help="JSON object mapping record IDs to true/false reason verdicts")
+    parser.add_argument("--reviews", type=Path, action="append", default=[],
+                        help="JSON object mapping record IDs to true/false reason verdicts; repeat for more files")
     args = parser.parse_args()
     dataset = read_json(ROOT / "cases.json")
     cases = {case["id"]: case for case in dataset["cases"]}
     labels = read_json(ROOT / "labels.json")
-    reviews = read_json(args.reviews) if args.reviews else {}
-    if not isinstance(reviews, dict) or any(type(value) is not bool for value in reviews.values()):
-        parser.error("reviews must map record IDs to true or false")
+    reviews = {}
+    for path in args.reviews:
+        batch = read_json(path)
+        if not isinstance(batch, dict) or any(type(value) is not bool for value in batch.values()):
+            parser.error(f"{path}: reviews must map record IDs to true or false")
+        if reviews.keys() & batch.keys():
+            parser.error(f"{path}: record IDs already supplied by another review file")
+        reviews.update(batch)
     rows = {}
     origins = {}
     for path in args.runs:
@@ -129,7 +152,10 @@ def main():
         sheet = {}
         for case_id, assignments in rows.items():
             for row in assignments.values():
-                if summary["assessments"][row["id"]]["outcome"] == "needs_reason_review":
+                result = summary["assessments"][row["id"]]
+                if result["outcome"] == "needs_reason_review" or (
+                    "abstention" in result and result["abstention"]["explanation_supported"] is None
+                ):
                     sheet[row["id"]] = {"input": row["diagnosis_input"], "answer": row["diagnosis"]["answer"],
                                         "label": labels[case_id]}
         print(json.dumps(sheet, indent=2, sort_keys=True))
