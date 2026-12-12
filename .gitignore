@@ -1,0 +1,12 @@
+/codex-prompt.md
+/build-brief.md
+/submission-map.md
+/START-HERE.md
+/walkthrough.html
+__pycache__/
+.venv/
+.env
+.env.*
+*.gguf
+/runs/
+/.browser-test/

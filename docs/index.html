@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A walkthrough on choosing one more source of evidence when a benchmark check fails.">
+<title>Benchmark Failure Analysis</title>
+<style>
+  :root { color-scheme: light; --paper: #f1f3f5; --panel: #fff; --ink: #192333; --muted: #435166; --line: #cbd4df; --blue: #204990; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+  main { width: min(68rem, 100%); margin: auto; padding: 2rem clamp(1rem, 4vw, 2.5rem); }
+  header { max-width: 46rem; margin-bottom: 1.6rem; }
+  h1, h2, h3, p { margin-block: 0 .65rem; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.35rem); line-height: 1.12; letter-spacing: -.035em; }
+  h2 { font-size: 1.25rem; } h3 { font-size: 1rem; }
+  a { color: var(--blue); text-underline-offset: .15em; }
+  .lead { font-size: 1.2rem; }
+  .meta, .help { color: var(--muted); font-size: .94rem; }
+  .meta { border-left: 3px solid #5a76a8; padding-left: .65rem; margin-top: .9rem; }
+  .panel { padding: clamp(1rem, 2.4vw, 1.5rem); background: var(--panel); border: 1px solid var(--line); border-radius: .55rem; min-width: 0; }
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .task { margin-bottom: 1rem; }
+  .tools { margin: 1rem 0 .6rem; display: flex; flex-wrap: wrap; gap: .55rem; }
+  button { font: inherit; color: var(--blue); font-weight: 600; background: #f7f9fd; border: 1px solid #8098bd; border-radius: .3rem; padding: .5rem .75rem; cursor: pointer; }
+  button:hover:not(:disabled) { background: #e7eefb; }
+  button:disabled { color: #536176; background: #f1f3f6; border-color: #b6c1d0; cursor: default; }
+  :focus-visible { outline: 3px solid #2655aa; outline-offset: 3px; }
+  pre { background: #edf2f7; border-left: 3px solid #8da3c3; margin: .55rem 0 .85rem; padding: .7rem .8rem; white-space: pre-wrap; overflow-wrap: anywhere; font: .9375rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .label { font-weight: 650; color: #224580; }
+  #all-sources { margin-top: 1rem; }
+  footer { margin-top: 1.5rem; max-width: 53rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 680px) { .board { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Benchmark Failure Analysis</h1>
+    <p class="lead">A report was saved, but the run was marked as failed. Which log would you open next?</p>
+
+    <p class="meta">Synthetic walkthrough — not a model run</p>
+  </header>
+  <section class="panel task" aria-labelledby="task-heading">
+    <h2 id="task-heading">The task</h2>
+    <p>Write the calibrated sensor value to <code>report.txt</code>. Any numeric format is allowed. A separate calibration record gives the reference value.</p>
+    <pre id="visible-log">[artifact] report.txt saved
+[harness] Assessment failed</pre>
+    <p class="help" id="case-counter">Case 1 of 3</p>
+  </section>
+  <div class="board">
+    <section class="panel" aria-labelledby="pick-heading">
+      <h2 id="pick-heading">Open one source</h2>
+      <p class="help">Open Grader trace in Case 1. Then try the same source in Case 3.</p>
+      <div class="tools" id="source-buttons">
+        <button type="button" data-source="runner">Runner log</button>
+        <button type="button" data-source="report">Output file</button>
+        <button type="button" data-source="grader">Grader trace</button>
+      </div>
+      <p class="help" id="budget-status" role="status">1 source left</p>
+    </section>
+    <section class="panel" aria-labelledby="decision-heading">
+      <h2 id="decision-heading" tabindex="-1">What can you conclude?</h2>
+      <p id="initial">The harness reported a failure. You do not yet know if the check ran or why the run failed.</p>
+      <div id="observation" hidden>
+        <h3 id="source-name"></h3>
+        <pre id="source-log"></pre>
+        <p class="label" id="diagnosis"></p>
+        <p id="explanation"></p>
+      </div>
+    </section>
+  </div>
+  <div class="tools">
+    <button id="retry" type="button" disabled>Try another source</button>
+    <button id="next" type="button">Next case</button>
+    <button id="reveal" type="button" aria-controls="all-sources" aria-expanded="false">Postmortem</button>
+  </div>
+  <section class="panel" id="all-sources" hidden aria-labelledby="post-heading">
+    <h2 id="post-heading" tabindex="-1">Postmortem</h2>
+    <p class="help">All sources are visible here. This is outside the one-source attempt.</p>
+    <p class="label" id="cause"></p>
+    <div id="raw-sources"></div>
+  </section>
+  <footer class="help">
+    <p><strong>Why this example?</strong> The <a href="https://arxiv.org/html/2611.08417v1#S4">Terminal-Bench audit paper</a> already asks a verifier to look for missing evidence. This walkthrough asks a smaller question: if you can open only one source, can it justify why this run failed? One run does not establish a defect across a benchmark task.</p>
+
+  </footer>
+  <noscript><p>Turn on JavaScript to open the sources. The page makes no model calls.</p></noscript>
+</main>
+<script>
+const names = { runner: 'Runner log', report: 'Output file', grader: 'Grader trace' };
+const started = {
+  log: 'run=42 grader_started=true\nrun=42 grader_exit=1',
+  reason: 'The grader started and returned an error. This does not tell you whether the report was correct.'
+};
+const cases = [
+  {
+    cause: 'The grader rejected a valid answer',
+    runner: started,
+    report: { log: 'report.txt: 24.0', reason: 'You can see the value, but not the expected value or what the grader compared.' },
+    grader: {
+      log: 'Independent calibration record: "Calibrated sensor value: 24"\nrun=42 comparison: exact_text\nexpected: "24"\nactual:   "24.0"\nresult: fail',
+      verdict: 'The grader rejected a valid answer.',
+      reason: 'The separate calibration record confirms 24.0 is a valid value. The task allowed any numeric format, but the grader compared text.'
+    }
+  },
+  {
+    cause: 'The report contains the wrong value',
+    runner: started,
+    report: { log: 'report.txt: 29.0', reason: 'The report alone does not say what value it should contain.' },
+    grader: {
+      log: 'Independent calibration record: "Calibrated sensor value: 24"\nrun=42 comparison: numeric\nexpected: 24\nactual:   29.0\nresult: fail',
+      verdict: 'The report contains the wrong value.',
+      reason: 'The separate calibration record gives 24, not 29.0. The grader compared the numeric values correctly in this run.'
+    }
+  },
+  {
+    cause: 'The grader did not run',
+    runner: {
+      log: 'run=42 error: memory limit reached during setup\nrun=42 grader_started=false',
+      verdict: 'The grader did not run.',
+      reason: 'The run stopped during setup. This explains the failure status, but says nothing about whether the report is correct.'
+    },
+    report: { log: 'report.txt: 24.0', reason: 'The report exists. That does not tell you whether the grader started.' },
+    grader: { log: 'run=42 no grader trace available', reason: 'A missing trace is not proof that the grader never ran. The trace could also have been lost.' }
+  }
+];
+
+const get = id => document.getElementById(id);
+const sourceButtons = [...get('source-buttons').querySelectorAll('button')];
+let index = 0;
+let selected = null;
+let revealed = false;
+
+function renderState() {
+  sourceButtons.forEach(button => { button.disabled = Boolean(selected || revealed); });
+  get('retry').disabled = !(selected || revealed);
+  get('reveal').disabled = revealed;
+  get('reveal').setAttribute('aria-expanded', String(revealed));
+  get('case-counter').textContent = `Case ${index + 1} of ${cases.length}`;
+  get('budget-status').textContent = selected ? '0 sources left' : '1 source left';
+  get('initial').hidden = Boolean(selected || revealed);
+  get('observation').hidden = !selected;
+  get('all-sources').hidden = !revealed;
+}
+
+function choose(source) {
+  if (selected || revealed || !Object.hasOwn(names, source)) return;
+  selected = source;
+  const card = cases[index][source];
+  get('source-name').textContent = names[source];
+  get('source-log').textContent = card.log;
+  get('diagnosis').textContent = card.verdict || 'Unresolved from this source';
+  get('explanation').textContent = card.reason;
+  renderState();
+  get('decision-heading').focus();
+}
+
+function reset() {
+  selected = null;
+  revealed = false;
+  get('raw-sources').replaceChildren();
+  renderState();
+  sourceButtons[0].focus();
+}
+
+function reveal() {
+  if (revealed) return;
+  revealed = true;
+  get('cause').textContent = cases[index].cause;
+  const blocks = [];
+  Object.entries(names).forEach(([id, name]) => {
+    const heading = document.createElement('h3');
+    const log = document.createElement('pre');
+    heading.textContent = name;
+    log.textContent = cases[index][id].log;
+    blocks.push(heading, log);
+  });
+  get('raw-sources').replaceChildren(...blocks);
+  renderState();
+  get('post-heading').focus();
+}
+
+sourceButtons.forEach(button => button.addEventListener('click', () => choose(button.dataset.source)));
+get('retry').addEventListener('click', reset);
+get('next').addEventListener('click', () => { index = (index + 1) % cases.length; reset(); });
+get('reveal').addEventListener('click', reveal);
+renderState();
+</script>
+</body>
+</html>
