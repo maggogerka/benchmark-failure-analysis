@@ -72,3 +72,5 @@ python run.py --dataset pilot --split dev --model $model --runtime-version 'YOUR
 ```
 
 The pilot rule checks setup or dispatch first and opens Runner log. Value or collection comparison selects Grader trace. Artifact or schema validation selects Output file. The fallback is Runner log. The selector receives the same initial facts and source descriptions. All three methods use one diagnostician prompt per run. Use `--dev-prompt v1` for the first dev prompt instead of the default `v2`. Smoke commands retain their existing defaults and rule. Holdout inference awaits manifest and label review.
+
+The [dev report](pilot/dev-report.md) compares the two prompt versions and links to the recorded requests, responses, and explanation reviews. The [draft freeze manifest](pilot/manifest-draft.json) records the proposed configuration for review.

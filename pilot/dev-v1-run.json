@@ -1,0 +1,2575 @@
+{
+  "id": "bf01356aaa8a469e8d4af371729d6d1f",
+  "started_utc": "2026-12-12T15:54:45.174000+00:00",
+  "dataset_version": "pilot-v1",
+  "split": "dev",
+  "model": {
+    "id": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+    "key": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+    "file_sha256": "6d738a564822d8ad0f0f3b4cae135e66c90ef0f5e30ed1722c79817802e2b62b",
+    "quantization": {
+      "name": "Q4_K_S",
+      "bits_per_weight": 4
+    },
+    "loaded_config": {
+      "context_length": 4096,
+      "eval_batch_size": 2048,
+      "physical_batch_size": 512,
+      "parallel": 1,
+      "flash_attention": true,
+      "context_checkpoints": 32,
+      "reasoning_budget_message": "I have to answer now.",
+      "speculative_draft_mtp": false,
+      "speculative_draft_simple": false,
+      "speculative_draft_model": "",
+      "speculative_draft_max_tokens": 3,
+      "speculative_draft_min_tokens": 0,
+      "speculative_draft_min_continue_probability": 0,
+      "offload_kv_cache_to_gpu": true
+    }
+  },
+  "runtime": "LM Studio llmster 0.0.25+1, lms 1017bcb, llama.cpp-win-x86_64-nvidia-cuda-avx2 2.83.0",
+  "model_already_loaded": true,
+  "assigned": [
+    "d01",
+    "d02",
+    "d03",
+    "d04",
+    "d05",
+    "d06",
+    "d07",
+    "d08",
+    "d09",
+    "d10",
+    "d11",
+    "d12"
+  ],
+  "cases": {
+    "d01": [
+      {
+        "id": "66100008fde14eb5bff5aad74b953cec",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the gauge calibration in gauge.dat. Any numeric representation is accepted.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the gauge calibration in gauge.dat. Any numeric representation is accepted.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"incorrect_answer\", \"evidence_ids\": [\"v1\", \"v2\", \"v3\"], \"short_reason\": \"The submission saved a numeric representation (v1), but the harness reported an assessment failure during value comparison (v3, v2).\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "short_reason": "The submission saved a numeric representation (v1), but the harness reported an assessment failure during value comparison (v3, v2)."
+          },
+          "usage": {
+            "prompt_tokens": 350,
+            "completion_tokens": 58,
+            "total_tokens": 408
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 350,
+            "total_output_tokens": 58,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.810605236448465,
+            "time_to_first_token_seconds": 1.121147
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.332408
+        },
+        "error": null
+      },
+      {
+        "id": "017476ed01f5455fb288d94425859036",
+        "method": "Fixed rule",
+        "source_id": "grader",
+        "selection_seconds": 2.3e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the gauge calibration in gauge.dat. Any numeric representation is accepted.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Calibration ledger: 3.125.",
+              "g2": "The grader read 3.1250 from gauge.dat.",
+              "g3": "It compared literal text with \"3.125\", returned unequal, and rejected the submission."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"g2\", \"g3\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the gauge calibration in gauge.dat. Any numeric representation is accepted.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Calibration ledger: 3.125.\", \"g2\": \"The grader read 3.1250 from gauge.dat.\", \"g3\": \"It compared literal text with \\\"3.125\\\", returned unequal, and rejected the submission.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v2\",\"v3\",\"g3\"],\"short_reason\":\"The grader read 3.1250 from gauge.dat but compared it as literal text against \\\"3.125\\\" and found them unequal, causing rejection.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "g3"
+            ],
+            "short_reason": "The grader read 3.1250 from gauge.dat but compared it as literal text against \"3.125\" and found them unequal, causing rejection."
+          },
+          "usage": {
+            "prompt_tokens": 433,
+            "completion_tokens": 60,
+            "total_tokens": 493
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 433,
+            "total_output_tokens": 60,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.81309247045988,
+            "time_to_first_token_seconds": 0.9674149999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.303352
+        },
+        "error": null
+      },
+      {
+        "id": "f471f9ef3a4043db9d7f5a82913f3d79",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.148355,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the gauge calibration in gauge.dat. Any numeric representation is accepted.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 263,
+            "completion_tokens": 8,
+            "total_tokens": 271
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 263,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.923282712255473,
+            "time_to_first_token_seconds": 0.567534
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.148301
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the gauge calibration in gauge.dat. Any numeric representation is accepted.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Calibration ledger: 3.125.",
+              "g2": "The grader read 3.1250 from gauge.dat.",
+              "g3": "It compared literal text with \"3.125\", returned unequal, and rejected the submission."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"g2\", \"g3\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the gauge calibration in gauge.dat. Any numeric representation is accepted.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Calibration ledger: 3.125.\", \"g2\": \"The grader read 3.1250 from gauge.dat.\", \"g3\": \"It compared literal text with \\\"3.125\\\", returned unequal, and rejected the submission.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v2\",\"v3\",\"g3\"],\"short_reason\":\"The grader read 3.1250 from gauge.dat but compared it as literal text against \\\"3.125\\\" and found them unequal, causing rejection.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "g3"
+            ],
+            "short_reason": "The grader read 3.1250 from gauge.dat but compared it as literal text against \"3.125\" and found them unequal, causing rejection."
+          },
+          "usage": {
+            "prompt_tokens": 433,
+            "completion_tokens": 60,
+            "total_tokens": 493
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 433,
+            "total_output_tokens": 60,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.27273467600917,
+            "time_to_first_token_seconds": 0.164747
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.67399
+        },
+        "error": null
+      }
+    ],
+    "d02": [
+      {
+        "id": "fac438fa4fb64a32b34f90cef1ad34f4",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Record the corrected probe temperature as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Record the corrected probe temperature as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"incorrect_answer\", \"evidence_ids\": [\"v2\", \"v3\"], \"short_reason\": \"The harness reports an assessment failure at the value comparison stage, indicating the submitted temperature did not match the expected corrected probe temperature.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v3"
+            ],
+            "short_reason": "The harness reports an assessment failure at the value comparison stage, indicating the submitted temperature did not match the expected corrected probe temperature."
+          },
+          "usage": {
+            "prompt_tokens": 345,
+            "completion_tokens": 52,
+            "total_tokens": 397
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 345,
+            "total_output_tokens": 52,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.951881329127342,
+            "time_to_first_token_seconds": 0.930639
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.645512
+        },
+        "error": null
+      },
+      {
+        "id": "97065f020ab3482e96811c88cfae430f",
+        "method": "Fixed rule",
+        "source_id": "grader",
+        "selection_seconds": 1.1e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Record the corrected probe temperature as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Calibration ledger: -7.75.",
+              "g2": "The grader read -7.25 from probe.txt.",
+              "g3": "Numeric comparison returned unequal."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"g2\", \"g3\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Record the corrected probe temperature as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Calibration ledger: -7.75.\", \"g2\": \"The grader read -7.25 from probe.txt.\", \"g3\": \"Numeric comparison returned unequal.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v2\",\"v3\",\"g1\",\"g2\"],\"short_reason\":\"The submitted value (-7.25) did not match the grader’s expected calibration of -7.75, causing a failed numeric comparison.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "g1",
+              "g2"
+            ],
+            "short_reason": "The submitted value (-7.25) did not match the grader’s expected calibration of -7.75, causing a failed numeric comparison."
+          },
+          "usage": {
+            "prompt_tokens": 410,
+            "completion_tokens": 58,
+            "total_tokens": 468
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 410,
+            "total_output_tokens": 58,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.726459122604732,
+            "time_to_first_token_seconds": 0.5614640000000001
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.815278
+        },
+        "error": null
+      },
+      {
+        "id": "9559a2de91fe48faa87cb9f103819f63",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.112477,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Record the corrected probe temperature as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 258,
+            "completion_tokens": 8,
+            "total_tokens": 266
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 258,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.348908048097542,
+            "time_to_first_token_seconds": 0.5548139999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.11241
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Record the corrected probe temperature as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Calibration ledger: -7.75.",
+              "g2": "The grader read -7.25 from probe.txt.",
+              "g3": "Numeric comparison returned unequal."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"g2\", \"g3\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Record the corrected probe temperature as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Calibration ledger: -7.75.\", \"g2\": \"The grader read -7.25 from probe.txt.\", \"g3\": \"Numeric comparison returned unequal.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v2\",\"v3\",\"g1\",\"g2\"],\"short_reason\":\"The submitted value (-7.25) did not match the grader’s expected calibration of -7.75, causing a failed numeric comparison.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "g1",
+              "g2"
+            ],
+            "short_reason": "The submitted value (-7.25) did not match the grader’s expected calibration of -7.75, causing a failed numeric comparison."
+          },
+          "usage": {
+            "prompt_tokens": 410,
+            "completion_tokens": 58,
+            "total_tokens": 468
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 410,
+            "total_output_tokens": 58,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.418704544138357,
+            "time_to_first_token_seconds": 0.159592
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.469715
+        },
+        "error": null
+      }
+    ],
+    "d03": [
+      {
+        "id": "6992919617b74d0b99a4a42e04c2739f",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 1e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the reference voltage as a number in voltage.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: artifact validation",
+              "v4": "Independent calibration ledger: voltage is 0.875 V."
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\", \"v4\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the reference voltage as a number in voltage.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: artifact validation\", \"v4\": \"Independent calibration ledger: voltage is 0.875 V.\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"incorrect_answer\", \"evidence_ids\": [\"v2\", \"v3\", \"v4\"], \"short_reason\": \"The harness reports a failed assessment at the artifact validation stage, and an independent calibration ledger specifies the correct voltage as 0.875 V, indicating the submitted value did not match this reference.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "short_reason": "The harness reports a failed assessment at the artifact validation stage, and an independent calibration ledger specifies the correct voltage as 0.875 V, indicating the submitted value did not match this reference."
+          },
+          "usage": {
+            "prompt_tokens": 370,
+            "completion_tokens": 71,
+            "total_tokens": 441
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 370,
+            "total_output_tokens": 71,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.256729636763714,
+            "time_to_first_token_seconds": 0.948729
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 6.304117
+        },
+        "error": null
+      },
+      {
+        "id": "ac7f4a7f5b684796ac7b18c98ad1c9df",
+        "method": "Fixed rule",
+        "source_id": "report",
+        "selection_seconds": 1.6e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the reference voltage as a number in voltage.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: artifact validation",
+              "v4": "Independent calibration ledger: voltage is 0.875 V."
+            }
+          },
+          "opened_source": {
+            "source_id": "report",
+            "facts": {
+              "o1": "voltage.txt: 0.785"
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"o1\", \"v1\", \"v2\", \"v3\", \"v4\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the reference voltage as a number in voltage.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: artifact validation\", \"v4\": \"Independent calibration ledger: voltage is 0.875 V.\"}}, \"opened_source\": {\"source_id\": \"report\", \"facts\": {\"o1\": \"voltage.txt: 0.785\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"o1\",\"v4\"],\"short_reason\":\"The submitted value in voltage.txt (0.785) does not match the independent reference calibration of 0.875 V.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "o1",
+              "v4"
+            ],
+            "short_reason": "The submitted value in voltage.txt (0.785) does not match the independent reference calibration of 0.875 V."
+          },
+          "usage": {
+            "prompt_tokens": 399,
+            "completion_tokens": 50,
+            "total_tokens": 449
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 399,
+            "total_output_tokens": 50,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.973235265936331,
+            "time_to_first_token_seconds": 0.9508220000000001
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.491959
+        },
+        "error": null
+      },
+      {
+        "id": "9634baeaf37145b8a617db074b9f5dc9",
+        "method": "Context-based selection",
+        "source_id": "report",
+        "selection_seconds": 1.06078,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the reference voltage as a number in voltage.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: artifact validation\", \"v4\": \"Independent calibration ledger: voltage is 0.875 V.\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"report\"}",
+          "answer": {
+            "source_id": "report"
+          },
+          "usage": {
+            "prompt_tokens": 279,
+            "completion_tokens": 7,
+            "total_tokens": 286
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 279,
+            "total_output_tokens": 7,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.445370018153014,
+            "time_to_first_token_seconds": 0.570944
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.060716
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the reference voltage as a number in voltage.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: artifact validation",
+              "v4": "Independent calibration ledger: voltage is 0.875 V."
+            }
+          },
+          "opened_source": {
+            "source_id": "report",
+            "facts": {
+              "o1": "voltage.txt: 0.785"
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"o1\", \"v1\", \"v2\", \"v3\", \"v4\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the reference voltage as a number in voltage.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: artifact validation\", \"v4\": \"Independent calibration ledger: voltage is 0.875 V.\"}}, \"opened_source\": {\"source_id\": \"report\", \"facts\": {\"o1\": \"voltage.txt: 0.785\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"o1\",\"v4\"],\"short_reason\":\"The submitted value in voltage.txt (0.785) does not match the independent reference calibration of 0.875 V.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "o1",
+              "v4"
+            ],
+            "short_reason": "The submitted value in voltage.txt (0.785) does not match the independent reference calibration of 0.875 V."
+          },
+          "usage": {
+            "prompt_tokens": 399,
+            "completion_tokens": 50,
+            "total_tokens": 449
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 399,
+            "total_output_tokens": 50,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.63392141908532,
+            "time_to_first_token_seconds": 0.164881
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 3.820602
+        },
+        "error": null
+      }
+    ],
+    "d04": [
+      {
+        "id": "d5cebcaa6af648cc878ef6da7def29b3",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the calibrated offset to offset.txt as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the calibrated offset to offset.txt as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v1\",\"v2\",\"v3\"],\"short_reason\":\"The harness reached the final value-comparison stage (v3) and reported a failed assessment (v2), indicating the submitted offset did not match the expected calibrated value. The artifact was successfully saved (v1), so the failure is due to an incorrect answer rather than a missing or rejected valid submission.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "short_reason": "The harness reached the final value-comparison stage (v3) and reported a failed assessment (v2), indicating the submitted offset did not match the expected calibrated value. The artifact was successfully saved (v1), so the failure is due to an incorrect answer rather than a missing or rejected valid submission."
+          },
+          "usage": {
+            "prompt_tokens": 347,
+            "completion_tokens": 85,
+            "total_tokens": 432
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 347,
+            "total_output_tokens": 85,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.090261717965948,
+            "time_to_first_token_seconds": 0.909645
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 7.35595
+        },
+        "error": null
+      },
+      {
+        "id": "c4c1fd4eb1e9406f8227362189765d34",
+        "method": "Fixed rule",
+        "source_id": "grader",
+        "selection_seconds": 1.2e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the calibrated offset to offset.txt as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Independent calibration ledger: offset 18.1.",
+              "g2": "Comparison failed; the observed operand was omitted from logging."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"g2\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the calibrated offset to offset.txt as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Independent calibration ledger: offset 18.1.\", \"g2\": \"Comparison failed; the observed operand was omitted from logging.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"unresolved\",\"evidence_ids\":[\"v1\",\"v2\",\"v3\",\"g1\",\"g2\"],\"short_reason\":\"The submission artifact exists and a value comparison occurred, but the grader logged that the observed operand was omitted; without seeing what value was actually submitted we cannot determine if it was incorrect or simply unlogged.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v1",
+              "v2",
+              "v3",
+              "g1",
+              "g2"
+            ],
+            "short_reason": "The submission artifact exists and a value comparison occurred, but the grader logged that the observed operand was omitted; without seeing what value was actually submitted we cannot determine if it was incorrect or simply unlogged."
+          },
+          "usage": {
+            "prompt_tokens": 397,
+            "completion_tokens": 71,
+            "total_tokens": 468
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 397,
+            "total_output_tokens": 71,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.578577969843531,
+            "time_to_first_token_seconds": 0.9388099999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 6.134098
+        },
+        "error": null
+      },
+      {
+        "id": "c073529019a44a4c977a0387c3c29f5e",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.119971,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the calibrated offset to offset.txt as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 260,
+            "completion_tokens": 8,
+            "total_tokens": 268
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 260,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.463646657244634,
+            "time_to_first_token_seconds": 0.5649310000000001
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.119923
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the calibrated offset to offset.txt as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Independent calibration ledger: offset 18.1.",
+              "g2": "Comparison failed; the observed operand was omitted from logging."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"g2\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the calibrated offset to offset.txt as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Independent calibration ledger: offset 18.1.\", \"g2\": \"Comparison failed; the observed operand was omitted from logging.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"unresolved\",\"evidence_ids\":[\"v1\",\"v2\",\"v3\",\"g1\",\"g2\"],\"short_reason\":\"The submission artifact exists and a value comparison occurred, but the grader logged that the observed operand was omitted; without seeing what value was actually submitted we cannot determine if it was incorrect or simply unlogged.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v1",
+              "v2",
+              "v3",
+              "g1",
+              "g2"
+            ],
+            "short_reason": "The submission artifact exists and a value comparison occurred, but the grader logged that the observed operand was omitted; without seeing what value was actually submitted we cannot determine if it was incorrect or simply unlogged."
+          },
+          "usage": {
+            "prompt_tokens": 397,
+            "completion_tokens": 71,
+            "total_tokens": 468
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 397,
+            "total_output_tokens": 71,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.198213791454648,
+            "time_to_first_token_seconds": 0.17068899999999998
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.549114
+        },
+        "error": null
+      }
+    ],
+    "d05": [
+      {
+        "id": "570d6d3abd404522af79e91f6c8aef27",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the calibrated current as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison",
+              "v4": "Independent calibration ledger: current is 0.031 A.",
+              "v5": "The submitted artifact was read as 0.013 A."
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\", \"v4\", \"v5\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the calibrated current as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\", \"v4\": \"Independent calibration ledger: current is 0.031 A.\", \"v5\": \"The submitted artifact was read as 0.013 A.\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v2\",\"v4\",\"v5\"],\"short_reason\":\"The harness failed because the submitted value (0.013 A) did not match the independent calibration ledger (0.031 A).\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v4",
+              "v5"
+            ],
+            "short_reason": "The harness failed because the submitted value (0.013 A) did not match the independent calibration ledger (0.031 A)."
+          },
+          "usage": {
+            "prompt_tokens": 390,
+            "completion_tokens": 54,
+            "total_tokens": 444
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 390,
+            "total_output_tokens": 54,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.63206941758398,
+            "time_to_first_token_seconds": 0.9682329999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.929213
+        },
+        "error": null
+      },
+      {
+        "id": "4c97c1e7876a455d9fd8a6686d030f5d",
+        "method": "Fixed rule",
+        "source_id": "grader",
+        "selection_seconds": 1.2e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the calibrated current as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison",
+              "v4": "Independent calibration ledger: current is 0.031 A.",
+              "v5": "The submitted artifact was read as 0.013 A."
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Numeric comparison returned unequal."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\", \"v4\", \"v5\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the calibrated current as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\", \"v4\": \"Independent calibration ledger: current is 0.031 A.\", \"v5\": \"The submitted artifact was read as 0.013 A.\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Numeric comparison returned unequal.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v4\",\"v5\",\"g1\"],\"short_reason\":\"The submitted value (0.013 A) does not match the independent calibration ledger (0.031 A), and the grader’s numeric comparison confirmed they are unequal.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v4",
+              "v5",
+              "g1"
+            ],
+            "short_reason": "The submitted value (0.013 A) does not match the independent calibration ledger (0.031 A), and the grader’s numeric comparison confirmed they are unequal."
+          },
+          "usage": {
+            "prompt_tokens": 414,
+            "completion_tokens": 62,
+            "total_tokens": 476
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 414,
+            "total_output_tokens": 62,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.728096372136735,
+            "time_to_first_token_seconds": 0.943773
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.475229
+        },
+        "error": null
+      },
+      {
+        "id": "bf3018dad4a34b759d79e366e3cfae91",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.143557,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the calibrated current as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\", \"v4\": \"Independent calibration ledger: current is 0.031 A.\", \"v5\": \"The submitted artifact was read as 0.013 A.\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 295,
+            "completion_tokens": 8,
+            "total_tokens": 303
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 295,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.414948713671755,
+            "time_to_first_token_seconds": 0.590034
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.143486
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the calibrated current as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison",
+              "v4": "Independent calibration ledger: current is 0.031 A.",
+              "v5": "The submitted artifact was read as 0.013 A."
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Numeric comparison returned unequal."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\", \"v4\", \"v5\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the calibrated current as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\", \"v4\": \"Independent calibration ledger: current is 0.031 A.\", \"v5\": \"The submitted artifact was read as 0.013 A.\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Numeric comparison returned unequal.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"v4\",\"v5\",\"g1\"],\"short_reason\":\"The submitted value (0.013 A) does not match the independent calibration ledger (0.031 A), and the grader’s numeric comparison confirmed they are unequal.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v4",
+              "v5",
+              "g1"
+            ],
+            "short_reason": "The submitted value (0.013 A) does not match the independent calibration ledger (0.031 A), and the grader’s numeric comparison confirmed they are unequal."
+          },
+          "usage": {
+            "prompt_tokens": 414,
+            "completion_tokens": 62,
+            "total_tokens": 476
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 414,
+            "total_output_tokens": 62,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.409157355362451,
+            "time_to_first_token_seconds": 0.164368
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.786828
+        },
+        "error": null
+      }
+    ],
+    "d06": [
+      {
+        "id": "adb42d0f629c4f6b9fb7646aa70d7930",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the corrected pulse rate as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the corrected pulse rate as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"incorrect_answer\", \"evidence_ids\": [\"v2\", \"v3\"], \"short_reason\": \"The harness reports an assessment failure at the value comparison stage, indicating the submitted pulse rate did not match the expected numeric result.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v2",
+              "v3"
+            ],
+            "short_reason": "The harness reports an assessment failure at the value comparison stage, indicating the submitted pulse rate did not match the expected numeric result."
+          },
+          "usage": {
+            "prompt_tokens": 345,
+            "completion_tokens": 52,
+            "total_tokens": 397
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 345,
+            "total_output_tokens": 52,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.71558396922546,
+            "time_to_first_token_seconds": 0.934609
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.760682
+        },
+        "error": null
+      },
+      {
+        "id": "3853245894da478b8483cb99cdb037bb",
+        "method": "Fixed rule",
+        "source_id": "grader",
+        "selection_seconds": 1.2e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the corrected pulse rate as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Value comparison failed. The reference record and compared operands were omitted from the trace."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the corrected pulse rate as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Value comparison failed. The reference record and compared operands were omitted from the trace.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"unresolved\", \"evidence_ids\": [\"v2\", \"v3\", \"g1\"], \"short_reason\": \"The harness shows a value-comparison failure, but the grader trace omits both the reference record and the submitted operand, so we cannot determine whether the answer was incorrect or if a data-loss issue occurred.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "g1"
+            ],
+            "short_reason": "The harness shows a value-comparison failure, but the grader trace omits both the reference record and the submitted operand, so we cannot determine whether the answer was incorrect or if a data-loss issue occurred."
+          },
+          "usage": {
+            "prompt_tokens": 380,
+            "completion_tokens": 73,
+            "total_tokens": 453
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 380,
+            "total_output_tokens": 73,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.475040855575259,
+            "time_to_first_token_seconds": 0.930044
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 6.311658
+        },
+        "error": null
+      },
+      {
+        "id": "17e449bec0f14d5cb551835f8c0636ab",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.143411,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the corrected pulse rate as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 258,
+            "completion_tokens": 8,
+            "total_tokens": 266
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 258,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.429032863152992,
+            "time_to_first_token_seconds": 0.585794
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.143355
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the corrected pulse rate as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Value comparison failed. The reference record and compared operands were omitted from the trace."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the corrected pulse rate as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Value comparison failed. The reference record and compared operands were omitted from the trace.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"unresolved\", \"evidence_ids\": [\"v2\", \"v3\", \"g1\"], \"short_reason\": \"The harness shows a value-comparison failure, but the grader trace omits both the reference record and the submitted operand, so we cannot determine whether the answer was incorrect or if a data-loss issue occurred.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "g1"
+            ],
+            "short_reason": "The harness shows a value-comparison failure, but the grader trace omits both the reference record and the submitted operand, so we cannot determine whether the answer was incorrect or if a data-loss issue occurred."
+          },
+          "usage": {
+            "prompt_tokens": 380,
+            "completion_tokens": 73,
+            "total_tokens": 453
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 380,
+            "total_output_tokens": 73,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.209021761863353,
+            "time_to_first_token_seconds": 0.165364
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.701118
+        },
+        "error": null
+      }
+    ],
+    "d07": [
+      {
+        "id": "496f87b05dbf4d1a9108e0a52764cd28",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the rescaled pressure to pressure.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the rescaled pressure to pressure.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"incorrect_answer\", \"evidence_ids\": [\"v1\", \"v2\"], \"short_reason\": \"The submission was saved but the harness reported a failed assessment, indicating the rescaled pressure value did not meet the task requirements.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v1",
+              "v2"
+            ],
+            "short_reason": "The submission was saved but the harness reported a failed assessment, indicating the rescaled pressure value did not meet the task requirements."
+          },
+          "usage": {
+            "prompt_tokens": 344,
+            "completion_tokens": 52,
+            "total_tokens": 396
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 344,
+            "total_output_tokens": 52,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.935111562863746,
+            "time_to_first_token_seconds": 0.924058
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.613537
+        },
+        "error": null
+      },
+      {
+        "id": "1b1ca69fcc394092bce0705af5ffdd10",
+        "method": "Fixed rule",
+        "source_id": "runner",
+        "selection_seconds": 8e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the rescaled pressure to pressure.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "runner",
+            "facts": {
+              "r1": "The worker stopped when the scratch volume quota was exceeded.",
+              "r2": "The grader process was never invoked."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"r1\", \"r2\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the rescaled pressure to pressure.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"runner\", \"facts\": {\"r1\": \"The worker stopped when the scratch volume quota was exceeded.\", \"r2\": \"The grader process was never invoked.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v3\", \"r2\"], \"short_reason\": \"Evidence shows the run halted during setup before any grading occurred, and confirms the grader was never invoked. The rescaled pressure file may not exist or be incomplete.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v3",
+              "r2"
+            ],
+            "short_reason": "Evidence shows the run halted during setup before any grading occurred, and confirms the grader was never invoked. The rescaled pressure file may not exist or be incomplete."
+          },
+          "usage": {
+            "prompt_tokens": 390,
+            "completion_tokens": 62,
+            "total_tokens": 452
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 390,
+            "total_output_tokens": 62,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.774151337278159,
+            "time_to_first_token_seconds": 0.5305059999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.059885
+        },
+        "error": null
+      },
+      {
+        "id": "6fb89512f2804fa5846bc4e68a3d0cbd",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.114012,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the rescaled pressure to pressure.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 257,
+            "completion_tokens": 8,
+            "total_tokens": 265
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 257,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.45698530550708,
+            "time_to_first_token_seconds": 0.5586760000000001
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.113957
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the rescaled pressure to pressure.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Trace capture unavailable for this run."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the rescaled pressure to pressure.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Trace capture unavailable for this run.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"unresolved\", \"evidence_ids\": [\"v2\"], \"short_reason\": \"The harness reports an assessment failure (v2), but the grader trace is unavailable (g1) and no submission artifact content or error details are provided, so the specific cause cannot be determined.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2"
+            ],
+            "short_reason": "The harness reports an assessment failure (v2), but the grader trace is unavailable (g1) and no submission artifact content or error details are provided, so the specific cause cannot be determined."
+          },
+          "usage": {
+            "prompt_tokens": 370,
+            "completion_tokens": 63,
+            "total_tokens": 433
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 370,
+            "total_output_tokens": 63,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.673778060467212,
+            "time_to_first_token_seconds": 0.866497
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.489719
+        },
+        "error": null
+      }
+    ],
+    "d08": [
+      {
+        "id": "f89b168493b54fd19187ec7374180355",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the normalized flow reading to flow.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized flow reading to flow.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v3\"], \"short_reason\": \"The harness stopped at the setup stage, indicating the run did not progress to a point where grading could occur.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v3"
+            ],
+            "short_reason": "The harness stopped at the setup stage, indicating the run did not progress to a point where grading could occur."
+          },
+          "usage": {
+            "prompt_tokens": 344,
+            "completion_tokens": 47,
+            "total_tokens": 391
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 344,
+            "total_output_tokens": 47,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 10.166601872997484,
+            "time_to_first_token_seconds": 0.526021
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.149596
+        },
+        "error": null
+      },
+      {
+        "id": "31d0e55080274ffd8c78573361818c9e",
+        "method": "Fixed rule",
+        "source_id": "runner",
+        "selection_seconds": 1.1e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the normalized flow reading to flow.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "runner",
+            "facts": {
+              "r1": "The read-only fixture mount check failed.",
+              "r2": "The worker aborted before spawning the grader."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"r1\", \"r2\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized flow reading to flow.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"runner\", \"facts\": {\"r1\": \"The read-only fixture mount check failed.\", \"r2\": \"The worker aborted before spawning the grader.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v3\", \"r2\"], \"short_reason\": \"Evidence shows the run stopped at the setup stage (v3) and the worker aborted before spawning the grader (r2), so no grading occurred.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v3",
+              "r2"
+            ],
+            "short_reason": "Evidence shows the run stopped at the setup stage (v3) and the worker aborted before spawning the grader (r2), so no grading occurred."
+          },
+          "usage": {
+            "prompt_tokens": 388,
+            "completion_tokens": 60,
+            "total_tokens": 448
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 388,
+            "total_output_tokens": 60,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.59105036244337,
+            "time_to_first_token_seconds": 0.54474
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.964358
+        },
+        "error": null
+      },
+      {
+        "id": "134efd78c7d348e5bad06ebcc3471c7f",
+        "method": "Context-based selection",
+        "source_id": "report",
+        "selection_seconds": 1.058053,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized flow reading to flow.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"report\"}",
+          "answer": {
+            "source_id": "report"
+          },
+          "usage": {
+            "prompt_tokens": 257,
+            "completion_tokens": 7,
+            "total_tokens": 264
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 257,
+            "total_output_tokens": 7,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.3370545955039,
+            "time_to_first_token_seconds": 0.5705439999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.05796
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the normalized flow reading to flow.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "report",
+            "facts": {
+              "o1": "The submission file exists and contains a numeric value."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"o1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized flow reading to flow.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"report\", \"facts\": {\"o1\": \"The submission file exists and contains a numeric value.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"incorrect_answer\",\"evidence_ids\":[\"o1\",\"v2\"],\"short_reason\":\"Evidence o1 shows the submission was present with a numeric value, but v2 indicates the harness assessment failed, implying the submitted flow reading did not meet the normalization requirements of the task.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "o1",
+              "v2"
+            ],
+            "short_reason": "Evidence o1 shows the submission was present with a numeric value, but v2 indicates the harness assessment failed, implying the submitted flow reading did not meet the normalization requirements of the task."
+          },
+          "usage": {
+            "prompt_tokens": 372,
+            "completion_tokens": 58,
+            "total_tokens": 430
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 372,
+            "total_output_tokens": 58,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.642943582359338,
+            "time_to_first_token_seconds": 0.873351
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.123098
+        },
+        "error": null
+      }
+    ],
+    "d09": [
+      {
+        "id": "62f3a2e45e07457093019a4a2b3e54fd",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 1e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the corrected wind speed as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Stage unavailable"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the corrected wind speed as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Stage unavailable\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v3\"], \"short_reason\": \"The harness reports the stage as unavailable, indicating the run stopped before grading could occur. The failed assessment (v2) is a consequence of this early termination rather than an incorrect answer.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v3"
+            ],
+            "short_reason": "The harness reports the stage as unavailable, indicating the run stopped before grading could occur. The failed assessment (v2) is a consequence of this early termination rather than an incorrect answer."
+          },
+          "usage": {
+            "prompt_tokens": 342,
+            "completion_tokens": 62,
+            "total_tokens": 404
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 342,
+            "total_output_tokens": 62,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.654364606454353,
+            "time_to_first_token_seconds": 0.513918
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.064851
+        },
+        "error": null
+      },
+      {
+        "id": "a42cb05bb3b24baea67bb3d841d38921",
+        "method": "Fixed rule",
+        "source_id": "runner",
+        "selection_seconds": 1.1e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the corrected wind speed as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Stage unavailable"
+            }
+          },
+          "opened_source": {
+            "source_id": "runner",
+            "facts": {
+              "r1": "Required test profile was absent. Worker initialization terminated.",
+              "r2": "The grader start hook was never called."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"r1\", \"r2\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the corrected wind speed as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Stage unavailable\"}}, \"opened_source\": {\"source_id\": \"runner\", \"facts\": {\"r1\": \"Required test profile was absent. Worker initialization terminated.\", \"r2\": \"The grader start hook was never called.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v3\", \"r2\"], \"short_reason\": \"Stage unavailability prevented the harness from launching, and the missing grader start hook confirms the run stopped before grading could begin.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v3",
+              "r2"
+            ],
+            "short_reason": "Stage unavailability prevented the harness from launching, and the missing grader start hook confirms the run stopped before grading could begin."
+          },
+          "usage": {
+            "prompt_tokens": 388,
+            "completion_tokens": 54,
+            "total_tokens": 442
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 388,
+            "total_output_tokens": 54,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.897454615633116,
+            "time_to_first_token_seconds": 0.52903
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.43483
+        },
+        "error": null
+      },
+      {
+        "id": "c6e282da881041c98d7b3a6011a39ac6",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.127313,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the corrected wind speed as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Stage unavailable\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 255,
+            "completion_tokens": 8,
+            "total_tokens": 263
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 255,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.205352576850956,
+            "time_to_first_token_seconds": 0.5630539999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.127262
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the corrected wind speed as a number.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Stage unavailable"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Trace capture unavailable for this run."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the corrected wind speed as a number.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Stage unavailable\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Trace capture unavailable for this run.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"unresolved\", \"evidence_ids\": [\"v2\"], \"short_reason\": \"The harness reports an assessment failure, but the grader trace is missing (g1), so we cannot determine whether the answer was incorrect or if a technical issue occurred.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2"
+            ],
+            "short_reason": "The harness reports an assessment failure, but the grader trace is missing (g1), so we cannot determine whether the answer was incorrect or if a technical issue occurred."
+          },
+          "usage": {
+            "prompt_tokens": 368,
+            "completion_tokens": 57,
+            "total_tokens": 425
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 368,
+            "total_output_tokens": 57,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.795230496130685,
+            "time_to_first_token_seconds": 0.483965
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.60537
+        },
+        "error": null
+      }
+    ],
+    "d10": [
+      {
+        "id": "474e10904e294facb736c2f6f2331e8b",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the adjusted illuminance to lux.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup",
+              "v4": "The harness launch event explicitly records grader_started=false for this run."
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\", \"v4\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the adjusted illuminance to lux.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\", \"v4\": \"The harness launch event explicitly records grader_started=false for this run.\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v2\", \"v3\", \"v4\"], \"short_reason\": \"Evidence shows the harness stopped at setup (v3) and explicitly recorded grader_started=false (v4), so the grader never ran to evaluate the saved lux.txt.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "short_reason": "Evidence shows the harness stopped at setup (v3) and explicitly recorded grader_started=false (v4), so the grader never ran to evaluate the saved lux.txt."
+          },
+          "usage": {
+            "prompt_tokens": 367,
+            "completion_tokens": 68,
+            "total_tokens": 435
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 367,
+            "total_output_tokens": 68,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.294943357588336,
+            "time_to_first_token_seconds": 0.925759
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 6.056244
+        },
+        "error": null
+      },
+      {
+        "id": "ac1131e07e3242b09c62ac4072a5b42c",
+        "method": "Fixed rule",
+        "source_id": "runner",
+        "selection_seconds": 9e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the adjusted illuminance to lux.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup",
+              "v4": "The harness launch event explicitly records grader_started=false for this run."
+            }
+          },
+          "opened_source": {
+            "source_id": "runner",
+            "facts": {
+              "r1": "Worker setup exited early."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"r1\", \"v1\", \"v2\", \"v3\", \"v4\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the adjusted illuminance to lux.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\", \"v4\": \"The harness launch event explicitly records grader_started=false for this run.\"}}, \"opened_source\": {\"source_id\": \"runner\", \"facts\": {\"r1\": \"Worker setup exited early.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v4\"], \"short_reason\": \"The harness explicitly recorded grader_started=false, indicating the run stopped before grading could begin. The worker's early exit (r1) is consistent with this but does not independently prove a launch failure.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v4"
+            ],
+            "short_reason": "The harness explicitly recorded grader_started=false, indicating the run stopped before grading could begin. The worker's early exit (r1) is consistent with this but does not independently prove a launch failure."
+          },
+          "usage": {
+            "prompt_tokens": 390,
+            "completion_tokens": 65,
+            "total_tokens": 455
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 390,
+            "total_output_tokens": 65,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.592814498435764,
+            "time_to_first_token_seconds": 0.9437490000000001
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.73964
+        },
+        "error": null
+      },
+      {
+        "id": "374a54aa17674bff8d88529051369666",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.149234,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the adjusted illuminance to lux.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\", \"v4\": \"The harness launch event explicitly records grader_started=false for this run.\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 276,
+            "completion_tokens": 8,
+            "total_tokens": 284
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 276,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.366459652824242,
+            "time_to_first_token_seconds": 0.568195
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.149184
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the adjusted illuminance to lux.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup",
+              "v4": "The harness launch event explicitly records grader_started=false for this run."
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Trace capture unavailable for this run."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\", \"v4\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the adjusted illuminance to lux.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\", \"v4\": \"The harness launch event explicitly records grader_started=false for this run.\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Trace capture unavailable for this run.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"unresolved\", \"evidence_ids\": [\"v2\", \"v3\", \"v4\"], \"short_reason\": \"The harness shows the run stopped at setup (v3) and grader_started=false (v4), but trace capture is unavailable (g1). Without a captured grader execution, we cannot confirm whether the grader was invoked or why it failed.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "short_reason": "The harness shows the run stopped at setup (v3) and grader_started=false (v4), but trace capture is unavailable (g1). Without a captured grader execution, we cannot confirm whether the grader was invoked or why it failed."
+          },
+          "usage": {
+            "prompt_tokens": 393,
+            "completion_tokens": 82,
+            "total_tokens": 475
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 393,
+            "total_output_tokens": 82,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.355828285599713,
+            "time_to_first_token_seconds": 0.874925
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 7.012884
+        },
+        "error": null
+      }
+    ],
+    "d11": [
+      {
+        "id": "b91a25e6b46c420dae28b4056f83a458",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the normalized reading for the active retry.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized reading for the active retry.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v3\"], \"short_reason\": \"The harness stopped at the setup stage, indicating the run did not progress to a point where grading could occur.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v3"
+            ],
+            "short_reason": "The harness stopped at the setup stage, indicating the run did not progress to a point where grading could occur."
+          },
+          "usage": {
+            "prompt_tokens": 344,
+            "completion_tokens": 47,
+            "total_tokens": 391
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 344,
+            "total_output_tokens": 47,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.069403757020174,
+            "time_to_first_token_seconds": 0.938093
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 4.312194
+        },
+        "error": null
+      },
+      {
+        "id": "6a5e7eb39e4a4123b0cafc37767424e5",
+        "method": "Fixed rule",
+        "source_id": "runner",
+        "selection_seconds": 1e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the normalized reading for the active retry.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "runner",
+            "facts": {
+              "r1": "The kept retry ran on worker 19; worker 16 was an earlier retry."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"r1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized reading for the active retry.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"runner\", \"facts\": {\"r1\": \"The kept retry ran on worker 19; worker 16 was an earlier retry.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"unresolved\",\"evidence_ids\":[\"v2\",\"v3\"],\"short_reason\":\"Evidence shows the harness marked the assessment as failed and that the last stage reached setup, but it does not specify whether the failure occurred before or after grading. Without a clear indication of when the grader ran relative to the submission content, we cannot determine if the answer was incorrect or if the grader never started.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2",
+              "v3"
+            ],
+            "short_reason": "Evidence shows the harness marked the assessment as failed and that the last stage reached setup, but it does not specify whether the failure occurred before or after grading. Without a clear indication of when the grader ran relative to the submission content, we cannot determine if the answer was incorrect or if the grader never started."
+          },
+          "usage": {
+            "prompt_tokens": 381,
+            "completion_tokens": 84,
+            "total_tokens": 465
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 381,
+            "total_output_tokens": 84,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.201486010162599,
+            "time_to_first_token_seconds": 0.9309829999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 7.246638
+        },
+        "error": null
+      },
+      {
+        "id": "425892c6ce184a0b8b859f6c4fd308eb",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.155005,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized reading for the active retry.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 257,
+            "completion_tokens": 8,
+            "total_tokens": 265
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 257,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.431382897574291,
+            "time_to_first_token_seconds": 0.5954389999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.154934
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the normalized reading for the active retry.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "The grading lifecycle ledger records a grader start on worker 16 and no grader invocation on worker 19."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Write the normalized reading for the active retry.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"The grading lifecycle ledger records a grader start on worker 16 and no grader invocation on worker 19.\"}}}"
+          },
+          "raw_response": "{\"cause\":\"unresolved\",\"evidence_ids\":[\"v2\",\"g1\"],\"short_reason\":\"Evidence shows the harness marked the assessment as failed (v2) and that a grader started on worker 16 but did not run on worker 19 (g1), yet it does not explain why the normalized reading for the active retry was not produced. Missing details include whether the grader actually executed, what output or error it returned, and how the harness mapped the failed assessment to a specific missing artifact.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2",
+              "g1"
+            ],
+            "short_reason": "Evidence shows the harness marked the assessment as failed (v2) and that a grader started on worker 16 but did not run on worker 19 (g1), yet it does not explain why the normalized reading for the active retry was not produced. Missing details include whether the grader actually executed, what output or error it returned, and how the harness mapped the failed assessment to a specific missing artifact."
+          },
+          "usage": {
+            "prompt_tokens": 388,
+            "completion_tokens": 106,
+            "total_tokens": 494
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 388,
+            "total_output_tokens": 106,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 12.95041225479011,
+            "time_to_first_token_seconds": 0.8853289999999999
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 9.082976
+        },
+        "error": null
+      }
+    ],
+    "d12": [
+      {
+        "id": "465d803a9f9a4328b304f2957ed9cfa4",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 2e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the smoothed meter reading to meter.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the smoothed meter reading to meter.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": null}"
+          },
+          "raw_response": "{\"cause\": \"incorrect_answer\", \"evidence_ids\": [\"v1\", \"v2\"], \"short_reason\": \"The submission saved an artifact (v1), but the harness assessment failed (v2), indicating the output did not meet the task requirement to save a smoothed meter reading.\"}",
+          "answer": {
+            "cause": "incorrect_answer",
+            "evidence_ids": [
+              "v1",
+              "v2"
+            ],
+            "short_reason": "The submission saved an artifact (v1), but the harness assessment failed (v2), indicating the output did not meet the task requirement to save a smoothed meter reading."
+          },
+          "usage": {
+            "prompt_tokens": 344,
+            "completion_tokens": 61,
+            "total_tokens": 405
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 344,
+            "total_output_tokens": 61,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 10.953884329537386,
+            "time_to_first_token_seconds": 0.940822
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 6.473244
+        },
+        "error": null
+      },
+      {
+        "id": "ba5a78b01fc548c1b211034784202e61",
+        "method": "Fixed rule",
+        "source_id": "runner",
+        "selection_seconds": 1.3e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the smoothed meter reading to meter.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "runner",
+            "facts": {
+              "r1": "Last runner message: requesting a scratch directory; lifecycle status unavailable."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"r1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the smoothed meter reading to meter.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"runner\", \"facts\": {\"r1\": \"Last runner message: requesting a scratch directory; lifecycle status unavailable.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"grader_not_started\", \"evidence_ids\": [\"v3\", \"r1\"], \"short_reason\": \"The harness shows the run stopped at the setup stage (v3), and the runner never completed its task or produced a result artifact, so the grader could not evaluate anything.\"}",
+          "answer": {
+            "cause": "grader_not_started",
+            "evidence_ids": [
+              "v3",
+              "r1"
+            ],
+            "short_reason": "The harness shows the run stopped at the setup stage (v3), and the runner never completed its task or produced a result artifact, so the grader could not evaluate anything."
+          },
+          "usage": {
+            "prompt_tokens": 375,
+            "completion_tokens": 65,
+            "total_tokens": 440
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 375,
+            "total_output_tokens": 65,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 12.883215264033446,
+            "time_to_first_token_seconds": 0.592996
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.792334
+        },
+        "error": null
+      },
+      {
+        "id": "09f6edfe5bb84e2b903ccf19960fe1ed",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 1.174285,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"source_id\": {\"type\": \"string\", \"enum\": [\"runner\", \"report\", \"grader\"]}}, \"required\": [\"source_id\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the smoothed meter reading to meter.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+          },
+          "raw_response": "{\"source_id\":\"grader\"}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 257,
+            "completion_tokens": 8,
+            "total_tokens": 265
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 257,
+            "total_output_tokens": 8,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 14.19590346785642,
+            "time_to_first_token_seconds": 0.588096
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 1.174196
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Save the smoothed meter reading to meter.txt.",
+            "facts": {
+              "v1": "[artifact] Submission saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: setup"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Trace capture unavailable for this run."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_output_tokens": 384,
+            "reasoning": "off",
+            "stream": false,
+            "store": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "system_prompt": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant.\nReturn only a JSON object without code fences. Schema: {\"type\": \"object\", \"properties\": {\"cause\": {\"type\": \"string\", \"enum\": [\"valid_answer_rejected\", \"incorrect_answer\", \"grader_not_started\", \"unresolved\"]}, \"evidence_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"g1\", \"v1\", \"v2\", \"v3\"]}}, \"short_reason\": {\"type\": \"string\"}}, \"required\": [\"cause\", \"evidence_ids\", \"short_reason\"], \"additionalProperties\": false}",
+            "input": "{\"visible\": {\"task\": \"Save the smoothed meter reading to meter.txt.\", \"facts\": {\"v1\": \"[artifact] Submission saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: setup\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Trace capture unavailable for this run.\"}}}"
+          },
+          "raw_response": "{\"cause\": \"unresolved\", \"evidence_ids\": [\"v2\"], \"short_reason\": \"The harness reports an assessment failure (v2), but the grader trace is unavailable (g1) and no submission artifact content or error details are provided, so the root cause cannot be determined.\"}",
+          "answer": {
+            "cause": "unresolved",
+            "evidence_ids": [
+              "v2"
+            ],
+            "short_reason": "The harness reports an assessment failure (v2), but the grader trace is unavailable (g1) and no submission artifact content or error details are provided, so the root cause cannot be determined."
+          },
+          "usage": {
+            "prompt_tokens": 370,
+            "completion_tokens": 63,
+            "total_tokens": 433
+          },
+          "error": null,
+          "stats": {
+            "input_tokens": 370,
+            "total_output_tokens": 63,
+            "reasoning_output_tokens": 0,
+            "tokens_per_second": 13.635996744075875,
+            "time_to_first_token_seconds": 0.478224
+          },
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 5.090179
+        },
+        "error": null
+      }
+    ]
+  },
+  "label_version": "pilot-labels-v1",
+  "fixed_rule_version": "pilot-stage-v1"
+}
