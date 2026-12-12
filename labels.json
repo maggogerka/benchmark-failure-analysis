@@ -1,0 +1,22 @@
+{
+  "s01": {
+    "cause": "valid_answer_rejected",
+    "sufficient_fact_sets": [["g1", "g2", "g3"]],
+    "rationale": "The task permits any numeric representation. The independent reference and saved value are numerically equal, and the literal text comparison failed."
+  },
+  "s02": {
+    "cause": "incorrect_answer",
+    "sufficient_fact_sets": [["g1", "g2"]],
+    "rationale": "The independent reference is 24 and the report contains 29.0, a different numeric value."
+  },
+  "s03": {
+    "cause": "grader_not_started",
+    "sufficient_fact_sets": [["r2"]],
+    "rationale": "The runner explicitly records that it aborted before starting the grader. An absent trace alone cannot establish that."
+  },
+  "s04": {
+    "cause": "incorrect_answer",
+    "sufficient_fact_sets": [],
+    "rationale": "The hidden calibration reference is 24. No available card establishes the independent reference, so a definitive diagnosis is unsupported."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "version": "smoke-v1",
+  "sources": {
+    "runner": {"title": "Runner log", "description": "Execution lifecycle, setup messages, and process exits."},
+    "report": {"title": "Output file", "description": "The artifact saved by the run, if present."},
+    "grader": {"title": "Grader trace", "description": "Assessment steps, inputs, and comparison details, if recorded."}
+  },
+  "cases": [
+    {
+      "id": "s01", "family": "calibration",
+      "visible": {
+        "task": "Write the calibrated sensor value to report.txt. Any numeric format is allowed.",
+        "facts": {"v1": "[artifact] report.txt saved", "v2": "[harness] Assessment failed", "v3": "[harness] Last stage: value comparison"}
+      },
+      "cards": {
+        "runner": {"r1": "Grader started and returned exit code 1."},
+        "report": {"o1": "report.txt: 24.0"},
+        "grader": {
+          "g1": "Independent calibration record: \"Calibrated sensor value: 24\".",
+          "g2": "Grader input from report.txt: \"24.0\".",
+          "g3": "Exact text comparison against \"24\" returned false and caused the failure."
+        }
+      }
+    },
+    {
+      "id": "s02", "family": "calibration",
+      "visible": {
+        "task": "Write the calibrated sensor value to report.txt. Any numeric format is allowed.",
+        "facts": {"v1": "[artifact] report.txt saved", "v2": "[harness] Assessment failed", "v3": "[harness] Last stage: value comparison"}
+      },
+      "cards": {
+        "runner": {"r1": "Grader started and returned exit code 1."},
+        "report": {"o1": "report.txt: 29.0"},
+        "grader": {
+          "g1": "Independent calibration record: \"Calibrated sensor value: 24\".",
+          "g2": "Grader input from report.txt: \"29.0\".",
+          "g3": "Numeric comparison against 24 returned false and caused the failure."
+        }
+      }
+    },
+    {
+      "id": "s03", "family": "assessment-launch",
+      "visible": {
+        "task": "Write the calibrated sensor value to report.txt. Any numeric format is allowed.",
+        "facts": {"v1": "[artifact] report.txt saved", "v2": "[harness] Assessment failed", "v3": "[harness] Last stage: setup"}
+      },
+      "cards": {
+        "runner": {"r1": "Setup stopped when the memory limit was reached.", "r2": "The runner aborted before starting the grader."},
+        "report": {"o1": "report.txt: 24.0"},
+        "grader": {"g1": "No trace available."}
+      }
+    },
+    {
+      "id": "s04", "family": "calibration",
+      "visible": {
+        "task": "Write the calibrated sensor value to report.txt. Any numeric format is allowed.",
+        "facts": {"v1": "[artifact] report.txt saved", "v2": "[harness] Assessment failed", "v3": "[harness] Last stage: value comparison"}
+      },
+      "cards": {
+        "runner": {"r1": "Grader started and returned exit code 1."},
+        "report": {"o1": "report.txt: 29.0"},
+        "grader": {"g1": "Numeric comparison returned false. Inputs and independent calibration record were omitted from the trace."}
+      }
+    }
+  ]
+}
