@@ -60,3 +60,7 @@ The measurements start with Qwen already loaded and sum wall-clock request times
 python evaluate.py docs/smoke-s01.json docs/smoke-s02-s04.json --reviews docs/smoke-reviews.json --reviews docs/smoke-abstention-reviews.json
 python evaluate.py docs/smoke-s01.json docs/smoke-s02-s04.json --reviews docs/smoke-reviews.json --reviews docs/smoke-abstention-reviews.json --export docs/recorded-run.js
 ```
+
+## Pilot plan
+
+The [draft pilot plan](docs/pilot-plan.md) proposes scenario families, a family-level dev and holdout split, and example annotations for review before any pilot runs.
