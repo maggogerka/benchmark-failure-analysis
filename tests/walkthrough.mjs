@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8');
@@ -63,3 +63,25 @@ get('retry').click();
 runner.click();
 assert.match(get('diagnosis').textContent, /did not run/);
 console.log('PASS: walkthrough, budget, reset, postmortem, and empty recorded runs.');
+
+const exportPath = new URL('../docs/recorded-run.js', import.meta.url);
+if (existsSync(exportPath)) {
+  const script = readFileSync(exportPath, 'utf8');
+  const scope = vm.createContext({document});
+  vm.runInContext(script, scope);
+  for (const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    vm.runInContext(match[1], scope);
+  }
+  assert.equal(get('recorded-runs').hidden, false);
+  assert.equal(get('recorded-pair').children.length, 2);
+  const source = JSON.parse(readFileSync(new URL('../docs/' + get('recorded-json').href, import.meta.url)));
+  assert.equal(scope.recordedRun.run_id, source.id);
+  for (const [index, raw] of [source.cases.s01[1], source.cases.s01[2]].entries()) {
+    const rendered = scope.recordedRun.pair[index];
+    assert.equal(rendered.source_id, raw.source_id);
+    assert.equal(JSON.stringify(rendered.input), JSON.stringify(raw.diagnosis_input));
+    assert.equal(JSON.stringify(rendered.answer), JSON.stringify(raw.diagnosis.answer));
+    assert.equal(rendered.diagnosis_usage.total_tokens, raw.diagnosis.usage.total_tokens);
+  }
+  console.log('PASS: recorded comparison matches the source JSON.');
+}

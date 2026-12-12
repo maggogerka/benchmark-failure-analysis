@@ -29,6 +29,9 @@
   pre { background: #edf2f7; border-left: 3px solid #8da3c3; margin: .55rem 0 .85rem; padding: .7rem .8rem; white-space: pre-wrap; overflow-wrap: anywhere; font: .9375rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
   .label { font-weight: 650; color: #224580; }
   #all-sources { margin-top: 1rem; }
+  #recorded-runs { margin-top: 1.75rem; }
+  #recorded-model { overflow-wrap: anywhere; }
+  #recorded-pair { margin-top: 1rem; }
   footer { margin-top: 1.5rem; max-width: 53rem; }
   [hidden] { display: none !important; }
   @media (max-width: 680px) { .board { grid-template-columns: 1fr; } }
@@ -82,12 +85,19 @@
     <p class="label" id="cause"></p>
     <div id="raw-sources"></div>
   </section>
+  <section id="recorded-runs" hidden aria-labelledby="recorded-heading">
+    <h2 id="recorded-heading">Recorded runs</h2>
+    <p id="recorded-model" class="help"></p>
+    <a id="recorded-json">Open the source JSON</a>
+    <div id="recorded-pair" class="board"></div>
+  </section>
   <footer class="help">
     <p><strong>Why this example?</strong> The <a href="https://arxiv.org/html/2611.08417v1#S4">Terminal-Bench audit paper</a> already asks a verifier to look for missing evidence. This walkthrough asks a smaller question: if you can open only one source, can it justify why this run failed? One run does not establish a defect across a benchmark task.</p>
 
   </footer>
   <noscript><p>Turn on JavaScript to open the sources. The page makes no model calls.</p></noscript>
 </main>
+<script src="recorded-run.js"></script>
 <script>
 const names = { runner: 'Runner log', report: 'Output file', grader: 'Grader trace' };
 const started = {
@@ -187,6 +197,56 @@ get('retry').addEventListener('click', reset);
 get('next').addEventListener('click', () => { index = (index + 1) % cases.length; reset(); });
 get('reveal').addEventListener('click', reveal);
 renderState();
+
+function renderRecordedRun(record) {
+  if (!record) return;
+  const outcomes = {
+    supported_correct: 'Supported correct diagnosis',
+    unsupported_definitive: 'Unsupported diagnosis',
+    justified_abstention: 'Justified abstention',
+    unnecessary_abstention: 'Unnecessary abstention',
+    technical_error: 'Technical error'
+  };
+  get('recorded-model').textContent = 'Illustrative smoke case ' + record.case_id +
+    ' · ' + record.model + ' · Run ' + record.run_id;
+  get('recorded-json').href = record.json_url;
+  for (const row of record.pair) {
+    const panel = document.createElement('article');
+    panel.className = 'panel';
+    const heading = document.createElement('h3');
+    heading.textContent = row.method;
+    const source = document.createElement('p');
+    source.textContent = 'Selected source — ' + (names[row.source_id] || 'Unavailable');
+    const inputHeading = document.createElement('h4');
+    inputHeading.textContent = 'Diagnosis input';
+    const input = document.createElement('pre');
+    const lines = Object.entries(row.input.visible.facts).map(([id, fact]) => id + '  ' + fact);
+    if (row.input.opened_source) {
+      lines.push('', ...Object.entries(row.input.opened_source.facts).map(([id, fact]) => id + '  ' + fact));
+    }
+    input.textContent = row.input.visible.task + '\n\n' + lines.join('\n');
+    const answerHeading = document.createElement('h4');
+    answerHeading.textContent = 'Model response';
+    const answer = document.createElement('pre');
+    answer.textContent = row.answer ? JSON.stringify(row.answer, null, 2) : row.error;
+    const verdict = document.createElement('p');
+    verdict.className = 'label';
+    verdict.textContent = outcomes[row.verdict.outcome];
+    const selectorCost = document.createElement('p');
+    selectorCost.className = 'help';
+    const selectorTokens = row.selector_usage?.total_tokens ?? (row.method === 'Fixed rule' ? 0 : 'unknown');
+    selectorCost.textContent = 'Selection · ' + row.selection_seconds.toFixed(3) + ' s · ' + selectorTokens + ' tokens';
+    const diagnosisCost = document.createElement('p');
+    diagnosisCost.className = 'help';
+    diagnosisCost.textContent = 'Diagnosis · ' + row.diagnosis_seconds.toFixed(3) + ' s · ' +
+      (row.diagnosis_usage?.total_tokens ?? 'unknown') + ' tokens';
+    panel.append(heading, source, inputHeading, input, answerHeading, answer, verdict, selectorCost, diagnosisCost);
+    get('recorded-pair').append(panel);
+  }
+  get('recorded-runs').hidden = false;
+}
+
+renderRecordedRun(globalThis.recordedRun);
 </script>
 </body>
 </html>

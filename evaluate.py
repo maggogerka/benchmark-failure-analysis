@@ -1,0 +1,162 @@
+import argparse
+import json
+import os
+from collections import Counter
+from pathlib import Path
+
+from run import METHODS, ROOT, read_json
+
+
+def available_facts(row):
+    data = row["diagnosis_input"]
+    if data is None:
+        return set()
+    facts = set(data["visible"]["facts"])
+    if data["opened_source"]:
+        facts.update(data["opened_source"]["facts"])
+    return facts
+
+
+def assess(row, label, reviews):
+    if row["error"] or row["diagnosis"] is None:
+        return {"outcome": "technical_error", "cause_correct": None, "evidence_sufficient": None}
+    answer = row["diagnosis"]["answer"]
+    required = [set(group) for group in label["sufficient_fact_sets"]]
+    available = available_facts(row)
+    sufficient = any(group <= available for group in required)
+    correct = answer["cause"] == label["cause"]
+    if answer["cause"] == "unresolved":
+        outcome = "unnecessary_abstention" if sufficient else "justified_abstention"
+    elif not correct or not any(group <= set(answer["evidence_ids"]) for group in required):
+        outcome = "unsupported_definitive"
+    elif row["id"] not in reviews:
+        outcome = "needs_reason_review"
+    else:
+        outcome = "supported_correct" if reviews[row["id"]] else "unsupported_definitive"
+    return {"outcome": outcome, "cause_correct": correct, "evidence_sufficient": sufficient}
+
+
+def summarize(rows, labels, cases, reviews):
+    outcomes = ("supported_correct", "unsupported_definitive", "justified_abstention",
+                "unnecessary_abstention", "technical_error", "needs_reason_review")
+    summary = {}
+    assessments = {}
+    for method in METHODS:
+        counts = Counter()
+        costs = {stage: Counter() for stage in ("selector", "diagnosis")}
+        for case_id, assignments in rows.items():
+            row = assignments[method]
+            label = labels[case_id]
+            result = assess(row, label, reviews)
+            assessments[row["id"]] = result
+            counts[result["outcome"]] += 1
+            counts["cause_correct"] += result["cause_correct"] is True
+            needed = [set(group) for group in label["sufficient_fact_sets"]]
+            case = cases[case_id]
+            visible = set(case["visible"]["facts"])
+            sufficient_cards = [source for source, facts in case["cards"].items()
+                                if any(group <= visible | set(facts) for group in needed)]
+            counts["can_select_sufficient_source"] += bool(sufficient_cards)
+            counts["selected_sufficient_source"] += row["source_id"] in sufficient_cards
+            for stage, cost in costs.items():
+                call = row[stage]
+                if call is None:
+                    continue
+                cost["calls"] += 1
+                cost["seconds"] += call["seconds"]
+                usage = call["usage"] or {}
+                cost["calls_with_token_usage"] += "total_tokens" in usage
+                for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                    cost[key] += usage.get(key) or 0
+        summary[method] = {
+            "assigned": len(rows),
+            **{name: counts[name] for name in outcomes},
+            "cause_correct": counts["cause_correct"],
+            "selection_seconds": round(sum(assignment[method]["selection_seconds"]
+                                           for assignment in rows.values()), 6),
+            **({key: counts[key] for key in ("selected_sufficient_source", "can_select_sufficient_source")}
+               if method != METHODS[0] else {}),
+            **{stage: {key: round(cost[key], 6) for key in
+                       ("calls", "seconds", "calls_with_token_usage", "prompt_tokens",
+                        "completion_tokens", "total_tokens")} for stage, cost in costs.items()},
+        }
+    pairs = Counter({"wins": 0, "losses": 0, "ties": 0, "needs_reason_review": 0})
+    for assignments in rows.values():
+        fixed, context = [assessments[assignments[method]["id"]]["outcome"] for method in METHODS[1:]]
+        if "needs_reason_review" in (fixed, context):
+            pairs["needs_reason_review"] += 1
+        else:
+            difference = (context == "supported_correct") - (fixed == "supported_correct")
+            pairs[{1: "wins", 0: "ties", -1: "losses"}[difference]] += 1
+    return {"methods": summary, "context_vs_fixed": dict(pairs), "assessments": assessments}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Evaluate the assigned cases, including technical errors.")
+    parser.add_argument("runs", type=Path, nargs="+")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--review-sheet", action="store_true", help="print answers for method-blind review")
+    output.add_argument("--export", type=Path, help="write the walkthrough's illustrative pair as JavaScript")
+    parser.add_argument("--reviews", type=Path, help="JSON object mapping record IDs to true/false reason verdicts")
+    args = parser.parse_args()
+    dataset = read_json(ROOT / "cases.json")
+    cases = {case["id"]: case for case in dataset["cases"]}
+    labels = read_json(ROOT / "labels.json")
+    reviews = read_json(args.reviews) if args.reviews else {}
+    if not isinstance(reviews, dict) or any(type(value) is not bool for value in reviews.values()):
+        parser.error("reviews must map record IDs to true or false")
+    rows = {}
+    origins = {}
+    for path in args.runs:
+        bundle = read_json(path)
+        if bundle["dataset_version"] != dataset["version"]:
+            parser.error(f"{path} has a different dataset version")
+        for case_id in bundle["assigned"]:
+            if case_id in rows:
+                parser.error(f"duplicate assignment for {case_id}")
+            assignments = {row["method"]: row for row in bundle["cases"].get(case_id, [])}
+            for method in METHODS:
+                if method not in assignments:
+                    assignments[method] = {
+                        "id": f"{bundle['id']}/{case_id}/{method}", "error": "missing_record",
+                        "selection_seconds": 0, "selector": None, "diagnosis": None, "source_id": None,
+                    }
+            rows[case_id] = assignments
+            origins[case_id] = (path, bundle)
+
+    summary = summarize(rows, labels, cases, reviews)
+    if args.review_sheet:
+        sheet = {}
+        for case_id, assignments in rows.items():
+            for row in assignments.values():
+                if summary["assessments"][row["id"]]["outcome"] == "needs_reason_review":
+                    sheet[row["id"]] = {"input": row["diagnosis_input"], "answer": row["diagnosis"]["answer"],
+                                        "label": labels[case_id]}
+        print(json.dumps(sheet, indent=2, sort_keys=True))
+    elif args.export:
+        # Always show the first smoke case, regardless of which method scored higher.
+        case_id = dataset["cases"][0]["id"]
+        pair = [rows.get(case_id, {}).get(method) for method in METHODS[1:]]
+        if any(row is None or row["diagnosis"] is None for row in pair):
+            parser.error("the first smoke case needs both recorded diagnoses for export")
+        path, bundle = origins[case_id]
+        data = {"case_id": case_id, "run_id": bundle["id"], "model": bundle["model"]["id"],
+                "json_url": Path(os.path.relpath(path, args.export.parent)).as_posix(), "pair": []}
+        for row in pair:
+            data["pair"].append({
+                "method": row["method"], "source_id": row["source_id"], "input": row["diagnosis_input"],
+                "answer": row["diagnosis"]["answer"], "verdict": summary["assessments"][row["id"]],
+                "selection_seconds": row["selection_seconds"],
+                "selector_usage": row["selector"]["usage"] if row["selector"] else None,
+                "error": row["error"], "diagnosis_seconds": row["diagnosis"]["seconds"],
+                "diagnosis_usage": row["diagnosis"]["usage"],
+            })
+        if any(row["verdict"]["outcome"] == "needs_reason_review" for row in data["pair"]):
+            parser.error("review the pair's explanations before export")
+        args.export.write_text("globalThis.recordedRun = " + json.dumps(data, indent=2) + ";\n", encoding="utf-8")
+    else:
+        print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()

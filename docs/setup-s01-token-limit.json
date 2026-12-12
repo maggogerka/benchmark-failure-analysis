@@ -1,0 +1,393 @@
+{
+  "id": "47fc0357ad174135a50dc18b98598a31",
+  "started_utc": "2026-12-12T15:08:26.694617+00:00",
+  "dataset_version": "smoke-v1",
+  "split": "smoke",
+  "model": {
+    "id": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+    "key": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+    "file_sha256": "6d738a564822d8ad0f0f3b4cae135e66c90ef0f5e30ed1722c79817802e2b62b",
+    "quantization": {
+      "name": "Q4_K_S",
+      "bits_per_weight": 4
+    },
+    "loaded_config": {
+      "context_length": 4096,
+      "eval_batch_size": 2048,
+      "physical_batch_size": 512,
+      "parallel": 1,
+      "flash_attention": true,
+      "context_checkpoints": 32,
+      "reasoning_budget_message": "I have to answer now.",
+      "speculative_draft_mtp": false,
+      "speculative_draft_simple": false,
+      "speculative_draft_model": "",
+      "speculative_draft_max_tokens": 3,
+      "speculative_draft_min_tokens": 0,
+      "speculative_draft_min_continue_probability": 0,
+      "offload_kv_cache_to_gpu": true
+    }
+  },
+  "runtime": "LM Studio llmster 0.0.25-1, lms 1017bcb, llama.cpp-win-x86_64-nvidia-cuda-avx2 2.83.0",
+  "model_already_loaded": true,
+  "assigned": [
+    "s01"
+  ],
+  "cases": {
+    "s01": [
+      {
+        "id": "c50022ec4fb54d57974e309d90178dbb",
+        "method": "No extra evidence",
+        "source_id": null,
+        "selection_seconds": 3e-06,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the calibrated sensor value to report.txt. Any numeric format is allowed.",
+            "facts": {
+              "v1": "[artifact] report.txt saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": null
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_tokens": 1024,
+            "stream": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant."
+              },
+              {
+                "role": "user",
+                "content": "{\"visible\": {\"task\": \"Write the calibrated sensor value to report.txt. Any numeric format is allowed.\", \"facts\": {\"v1\": \"[artifact] report.txt saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": null}"
+              }
+            ],
+            "response_format": {
+              "type": "json_schema",
+              "json_schema": {
+                "name": "answer",
+                "strict": true,
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cause": {
+                      "type": "string",
+                      "enum": [
+                        "valid_answer_rejected",
+                        "incorrect_answer",
+                        "grader_not_started",
+                        "unresolved"
+                      ]
+                    },
+                    "evidence_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "v1",
+                          "v2",
+                          "v3"
+                        ]
+                      }
+                    },
+                    "short_reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cause",
+                    "evidence_ids",
+                    "short_reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "raw_response": "",
+          "answer": null,
+          "usage": {
+            "prompt_tokens": 228,
+            "completion_tokens": 1024,
+            "total_tokens": 1252,
+            "completion_tokens_details": {
+              "reasoning_tokens": 1005
+            }
+          },
+          "error": "incomplete_response",
+          "finish_reason": "length",
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 84.690365
+        },
+        "error": "incomplete_response"
+      },
+      {
+        "id": "018194d628fd420482f29240a820669c",
+        "method": "Fixed rule",
+        "source_id": "grader",
+        "selection_seconds": 1.7e-05,
+        "selector": null,
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the calibrated sensor value to report.txt. Any numeric format is allowed.",
+            "facts": {
+              "v1": "[artifact] report.txt saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Independent calibration record: \"Calibrated sensor value: 24\".",
+              "g2": "Grader input from report.txt: \"24.0\".",
+              "g3": "Exact text comparison against \"24\" returned false and caused the failure."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_tokens": 1024,
+            "stream": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant."
+              },
+              {
+                "role": "user",
+                "content": "{\"visible\": {\"task\": \"Write the calibrated sensor value to report.txt. Any numeric format is allowed.\", \"facts\": {\"v1\": \"[artifact] report.txt saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Independent calibration record: \\\"Calibrated sensor value: 24\\\".\", \"g2\": \"Grader input from report.txt: \\\"24.0\\\".\", \"g3\": \"Exact text comparison against \\\"24\\\" returned false and caused the failure.\"}}}"
+              }
+            ],
+            "response_format": {
+              "type": "json_schema",
+              "json_schema": {
+                "name": "answer",
+                "strict": true,
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cause": {
+                      "type": "string",
+                      "enum": [
+                        "valid_answer_rejected",
+                        "incorrect_answer",
+                        "grader_not_started",
+                        "unresolved"
+                      ]
+                    },
+                    "evidence_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "g1",
+                          "g2",
+                          "g3",
+                          "v1",
+                          "v2",
+                          "v3"
+                        ]
+                      }
+                    },
+                    "short_reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cause",
+                    "evidence_ids",
+                    "short_reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "raw_response": "",
+          "answer": null,
+          "usage": {
+            "prompt_tokens": 297,
+            "completion_tokens": 1024,
+            "total_tokens": 1321,
+            "completion_tokens_details": {
+              "reasoning_tokens": 997
+            }
+          },
+          "error": "incomplete_response",
+          "finish_reason": "length",
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 85.919365
+        },
+        "error": "incomplete_response"
+      },
+      {
+        "id": "951ddc4f916b4d3ab01ca9add8f6b366",
+        "method": "Context-based selection",
+        "source_id": "grader",
+        "selection_seconds": 25.024533,
+        "selector": {
+          "request": {
+            "temperature": 0,
+            "max_tokens": 1024,
+            "stream": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Choose one source to open to diagnose why this benchmark run failed.\nUse only the visible report and the descriptions of the available sources.\nReturn a JSON object with one field, source_id, containing one listed source ID."
+              },
+              {
+                "role": "user",
+                "content": "{\"visible\": {\"task\": \"Write the calibrated sensor value to report.txt. Any numeric format is allowed.\", \"facts\": {\"v1\": \"[artifact] report.txt saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"sources\": {\"runner\": {\"title\": \"Runner log\", \"description\": \"Execution lifecycle, setup messages, and process exits.\"}, \"report\": {\"title\": \"Output file\", \"description\": \"The artifact saved by the run, if present.\"}, \"grader\": {\"title\": \"Grader trace\", \"description\": \"Assessment steps, inputs, and comparison details, if recorded.\"}}}"
+              }
+            ],
+            "response_format": {
+              "type": "json_schema",
+              "json_schema": {
+                "name": "answer",
+                "strict": true,
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "enum": [
+                        "runner",
+                        "report",
+                        "grader"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source_id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "raw_response": "{\n  \"source_id\": \"grader\"\n}",
+          "answer": {
+            "source_id": "grader"
+          },
+          "usage": {
+            "prompt_tokens": 205,
+            "completion_tokens": 302,
+            "total_tokens": 507,
+            "completion_tokens_details": {
+              "reasoning_tokens": 279
+            }
+          },
+          "error": null,
+          "finish_reason": "stop",
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 25.024477
+        },
+        "diagnosis_input": {
+          "visible": {
+            "task": "Write the calibrated sensor value to report.txt. Any numeric format is allowed.",
+            "facts": {
+              "v1": "[artifact] report.txt saved",
+              "v2": "[harness] Assessment failed",
+              "v3": "[harness] Last stage: value comparison"
+            }
+          },
+          "opened_source": {
+            "source_id": "grader",
+            "facts": {
+              "g1": "Independent calibration record: \"Calibrated sensor value: 24\".",
+              "g2": "Grader input from report.txt: \"24.0\".",
+              "g3": "Exact text comparison against \"24\" returned false and caused the failure."
+            }
+          }
+        },
+        "diagnosis": {
+          "request": {
+            "temperature": 0,
+            "max_tokens": 1024,
+            "stream": false,
+            "model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Diagnose this individual failed benchmark run using only the supplied evidence.\nReturn JSON with cause, evidence_ids, and short_reason (one or two sentences).\nUse valid_answer_rejected only when the submission satisfies the task and the grader rejected it.\nUse incorrect_answer when the submitted value violates the task.\nUse grader_not_started only when evidence shows the run stopped before the grader started.\nUse unresolved when the evidence cannot establish a cause, and say what is missing.\nA grader's expected value is not independent reference evidence. An absent trace does not prove a launch failure.\nCite the exact fact IDs that support your explanation. Use an empty list if no fact is relevant."
+              },
+              {
+                "role": "user",
+                "content": "{\"visible\": {\"task\": \"Write the calibrated sensor value to report.txt. Any numeric format is allowed.\", \"facts\": {\"v1\": \"[artifact] report.txt saved\", \"v2\": \"[harness] Assessment failed\", \"v3\": \"[harness] Last stage: value comparison\"}}, \"opened_source\": {\"source_id\": \"grader\", \"facts\": {\"g1\": \"Independent calibration record: \\\"Calibrated sensor value: 24\\\".\", \"g2\": \"Grader input from report.txt: \\\"24.0\\\".\", \"g3\": \"Exact text comparison against \\\"24\\\" returned false and caused the failure.\"}}}"
+              }
+            ],
+            "response_format": {
+              "type": "json_schema",
+              "json_schema": {
+                "name": "answer",
+                "strict": true,
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cause": {
+                      "type": "string",
+                      "enum": [
+                        "valid_answer_rejected",
+                        "incorrect_answer",
+                        "grader_not_started",
+                        "unresolved"
+                      ]
+                    },
+                    "evidence_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "g1",
+                          "g2",
+                          "g3",
+                          "v1",
+                          "v2",
+                          "v3"
+                        ]
+                      }
+                    },
+                    "short_reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "cause",
+                    "evidence_ids",
+                    "short_reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "raw_response": "",
+          "answer": null,
+          "usage": {
+            "prompt_tokens": 297,
+            "completion_tokens": 1024,
+            "total_tokens": 1321,
+            "completion_tokens_details": {
+              "reasoning_tokens": 997
+            }
+          },
+          "error": "incomplete_response",
+          "finish_reason": "length",
+          "response_model": "qwen3.5-9b-the-defiant-fable-uncensored-heretic-neo-imatrix-max-mtp",
+          "seconds": 84.248159
+        },
+        "error": "incomplete_response"
+      }
+    ]
+  }
+}
