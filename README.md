@@ -2,7 +2,7 @@
 
 Can choosing one additional source from context improve diagnosis of a failed benchmark run compared with a fixed stage rule?
 
-The experiment uses synthetic failures with independently specified causes and evidence. No extra evidence receives the initial report. Fixed rule and Context-based selection can each add one source to the same Qwen diagnostician. The main score counts correct diagnoses supported by the evidence and explanation. [Methods](METHODS.md) · [Walkthrough](docs/index.html)
+The experiment uses synthetic failures with independently specified causes and evidence. No extra evidence receives the initial report. Fixed rule and Context-based selection can each add one source to the same Qwen diagnostician. The main score counts correct diagnoses supported by the evidence and explanation. [Methods](METHODS.md) · [Interactive walkthrough](https://maggogerka.github.io/benchmark-failure-analysis/)
 
 ## Holdout results
 
