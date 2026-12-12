@@ -22,7 +22,10 @@
   :focus-visible { outline: 2px solid #000; outline-offset: 3px; }
   pre, code { font-family: ui-monospace, Consolas, monospace; }
   pre { border: 1px solid #bbb; margin: .5rem 0 .75rem; padding: .65rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; margin: .5rem 0 .75rem; }
+  th, td { padding: .35rem; border-bottom: 1px solid #bbb; text-align: left; vertical-align: top; }
   .label { font-weight: 650; }
+  #holdout-results { margin-bottom: 1.25rem; }
   #all-sources, #recorded-runs { margin-top: 1.5rem; border-top: 1px solid #bbb; padding-top: 1rem; }
   #recorded-case { margin-left: .4rem; }
   .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1rem; }
@@ -37,10 +40,24 @@
 <main>
   <header>
     <h1>Benchmark Failure Analysis</h1>
-    <p>Handwritten walkthrough</p>
+    <p>Open a source in the walkthrough or inspect two recorded smoke examples.</p>
   </header>
+  <section id="holdout-results" aria-labelledby="holdout-heading">
+    <h2 id="holdout-heading">Holdout results</h2>
+    <table aria-labelledby="holdout-heading">
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Supported diagnoses</th><th scope="col">Sufficient sources</th><th scope="col">Technical errors</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">No extra evidence</th><td>1/24</td><td>—</td><td>0</td></tr>
+        <tr><th scope="row">Fixed rule</th><td>13/24</td><td>16/16</td><td>1</td></tr>
+        <tr><th scope="row">Context-based selection</th><td>7/24</td><td>8/16</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p>Source coverage uses the 16 cases that needed and could use one card. Technical errors count in the 24 assigned diagnoses. Model selection took 28.58 s and 6,456 tokens across those 24 cases.</p>
+  </section>
   <section id="task" aria-labelledby="task-heading">
-    <h2 id="task-heading">The task</h2>
+    <h2 id="task-heading">Walkthrough</h2>
     <p>Write the calibrated sensor value to <code>report.txt</code>. Any numeric format is allowed. A separate calibration record gives the reference value.</p>
     <pre id="visible-log">[artifact] report.txt saved
 [harness] Assessment failed</pre>
@@ -74,10 +91,14 @@
     <div id="raw-sources"></div>
   </section>
   <section id="recorded-runs" hidden aria-labelledby="recorded-heading">
-    <h2 id="recorded-heading">Recorded runs</h2>
+    <h2 id="recorded-heading">Recorded smoke runs</h2>
+    <p>s03 shows a source selection error. In s01, the selected source was sufficient and the model drew the wrong conclusion.</p>
     <p><label for="recorded-case">Smoke case</label><select id="recorded-case"></select></p>
-    <p id="recorded-model"></p>
     <a id="recorded-json">Open the source JSON</a>
+    <details>
+      <summary>Run details</summary>
+      <p id="recorded-model"></p>
+    </details>
     <div id="recorded-pair" class="board"></div>
   </section>
   <noscript><p>Turn on JavaScript to open the sources.</p></noscript>

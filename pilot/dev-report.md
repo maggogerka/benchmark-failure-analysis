@@ -36,7 +36,7 @@ Times are summed warm wall-clock call durations. Tokens include input and output
 - V1 speculated that the file in `d07` might be missing despite the saved-artifact line. It also dismissed the explicit `grader_started=false` flag in one answer for `d10` because the trace was unavailable. V2 tells the diagnostician to honor lifecycle flags, check artifact claims against the initial report, and treat omitted log fields as gaps in observation. Those two answers became supported diagnoses on the dev replay.
 - The selector chose the same cards in both passes. The revised diagnostician still confused an unavailable stage marker with a cause in `d09` and inferred the expected worker assignment from a trace that omitted it in `d11`. The latter abstention was appropriate and its explanation was unsupported.
 
-V2 is the proposed diagnostic prompt in the [draft freeze manifest](manifest-draft.json). The comparison uses the same dev cases that informed the revision. The holdout labels and evidence sufficiency judgments await human review before the manifest is frozen.
+The v2 diagnostic prompt was used for holdout. This dev comparison uses the same cases that informed the revision. [Dev configuration](manifest-draft.json)
 
 ```powershell
 python evaluate.py --dataset pilot --split dev pilot/dev-v1-run.json --reviews pilot/dev-v1-reviews.json
